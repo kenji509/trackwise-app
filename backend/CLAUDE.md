@@ -30,10 +30,9 @@ Each controller is mounted at `/<entity>/api` and has the same method names:
 | Choice   | `/choice/api`    | same pattern with `Choice` / `Choices`, including `GET /getChoice/{id}` |
 | Attempt  | `/attempt/api`   | `POST /submitAttempt` (grades the answers and saves them), `GET /getAttempt/{id}`, `GET /getAttemptsByStudent/{studentId}`, `GET /getAllAttempts` (every attempt with its answers, newest first); answers are saved with their attempt and have no controller of their own |
 
-All six are built; the refactor to the four-package structure is done. Not yet tested in Postman.
+All seven are built (answers are saved through `POST /attempt/api/submitAttempt`; Answer has no controller of its own); the refactor to the four-package structure is done. Not yet tested in Postman.
 
 ## What's left
 
 - Test every endpoint in Postman
 - Push to GitHub
-- Attempt and Answer entities in a later increment
