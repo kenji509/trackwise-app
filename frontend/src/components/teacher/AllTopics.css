@@ -35,8 +35,10 @@
   border-top: 0;
 }
 
+/* 16px like the count beside it (the shared topic label is 13px) */
 .all-topics__name {
   min-width: 0;
+  font-size: var(--text-base);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
