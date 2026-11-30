@@ -78,13 +78,11 @@ export function roleLabel(role) {
   return 'No role'
 }
 
-export function roleProblem(user, chosenRole) {
-  if (user.role === chosenRole) return ''
-  if (!ROLES.includes(user.role)) {
-    return 'This account has no role yet, so it can’t log in. Ask your teacher to set one.'
-  }
-  const label = roleLabel(user.role)
-  return `This is a ${label.toLowerCase()} account. Choose the ${label} tab to log in.`
+// Login doesn't ask for a role: the account's own role decides which app opens.
+// Only an account without a role can't log in.
+export function roleProblem(user) {
+  if (ROLES.includes(user.role)) return ''
+  return 'This account has no role yet, so it can’t log in. Ask your teacher to set one.'
 }
 
 export function initials(fullName) {

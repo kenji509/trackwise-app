@@ -19,7 +19,6 @@ import FormButtons from './components/teacher/FormButtons.jsx'
 import Toast from './components/shared/Toast.jsx'
 import AuthLayout from './components/layout/AuthLayout.jsx'
 import AuthForm from './components/auth/AuthForm.jsx'
-import RoleTabs from './components/auth/RoleTabs.jsx'
 import RoleChoice from './components/auth/RoleChoice.jsx'
 import AvailableQuizzes from './components/student/AvailableQuizzes.jsx'
 import StudentQuizCard from './components/student/StudentQuizCard.jsx'
@@ -1810,7 +1809,6 @@ function StudentApp({ user, onLogout }) {
 function Root() {
   const [user, setUser] = useState(readStoredUser)
   const [screen, setScreen] = useState('login')
-  const [loginRole, setLoginRole] = useState('STUDENT')
   const [loginForm, setLoginForm] = useState(emptyLogin)
   const [registerForm, setRegisterForm] = useState(emptyRegister)
   const [touched, setTouched] = useState({})
@@ -1862,12 +1860,11 @@ function Root() {
       setAuthError('')
       setTakenEmail('')
       if (next === 'register') {
-        setRegisterForm({ ...emptyRegister, email: loginForm.email, role: loginRole })
+        setRegisterForm({ ...emptyRegister, email: loginForm.email })
         setSectionsLoading(true)
         setSectionsError('')
       } else {
         setLoginForm({ ...emptyLogin, email: registerForm.email })
-        setLoginRole(registerForm.role)
       }
     })
     focusById('auth-title')
@@ -1896,10 +1893,7 @@ function Root() {
 
   function logout() {
     removeStored(USER_KEY)
-    flushSync(() => {
-      setLoginRole(user.role)
-      setUser(null)
-    })
+    flushSync(() => setUser(null))
     focusById('auth-title')
   }
 
@@ -1928,11 +1922,6 @@ function Root() {
     setTouched({ ...touched, [event.target.name]: true })
   }
 
-  function changeLoginRole(role) {
-    setLoginRole(role)
-    setAuthError('')
-  }
-
   async function login() {
     if (submitting) return
     if (Object.keys(loginErrors).length > 0) {
@@ -1944,7 +1933,7 @@ function Root() {
     setAuthError('')
     try {
       const account = await api.login(loginForm.email.trim(), loginForm.password)
-      const problem = roleProblem(account, loginRole)
+      const problem = roleProblem(account)
       if (problem) failSubmit(problem, 'auth-submit')
       else signIn(account)
     } catch (error) {
@@ -2083,39 +2072,32 @@ function Root() {
             )}
           </AuthForm>
         ) : (
-          <RoleTabs value={loginRole} onChange={changeLoginRole}>
-            <AuthForm
-              error={authError}
-              submitLabel={submitLabel}
-              submitting={submitting}
-              onSubmit={login}
-            >
-              <FormField
-                label="Email"
-                name="email"
-                type="email"
-                value={loginForm.email}
-                onChange={updateLogin}
-                onBlur={touchField}
-                error={touched.email && loginErrors.email}
-                autoComplete="username"
-                autoCapitalize="none"
-                spellCheck={false}
-                required
-              />
-              <FormField
-                label="Password"
-                name="password"
-                type="password"
-                value={loginForm.password}
-                onChange={updateLogin}
-                onBlur={touchField}
-                error={touched.password && loginErrors.password}
-                autoComplete="current-password"
-                required
-              />
-            </AuthForm>
-          </RoleTabs>
+          <AuthForm error={authError} submitLabel={submitLabel} submitting={submitting} onSubmit={login}>
+            <FormField
+              label="Email"
+              name="email"
+              type="email"
+              value={loginForm.email}
+              onChange={updateLogin}
+              onBlur={touchField}
+              error={touched.email && loginErrors.email}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+            />
+            <FormField
+              label="Password"
+              name="password"
+              type="password"
+              value={loginForm.password}
+              onChange={updateLogin}
+              onBlur={touchField}
+              error={touched.password && loginErrors.password}
+              autoComplete="current-password"
+              required
+            />
+          </AuthForm>
         )}
       </AuthLayout>
     </>
