@@ -2,7 +2,7 @@
 // Paths are relative: the Vite dev server forwards them (see vite.config.js).
 
 // Shown to everyone (students too) when the server can't be reached or fails
-const SERVER_DOWN = 'Can’t reach TrackWise right now. Try again in a moment.'
+const SERVER_DOWN = 'Can’t reach TrackWise right now.'
 
 // Sends a request and returns the reply (JSON or text).
 // Throws an Error with a readable message when something goes wrong.
