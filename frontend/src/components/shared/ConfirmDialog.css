@@ -81,8 +81,11 @@
     padding: var(--space-5) var(--space-4) var(--space-4);
   }
 
+  /* Stacked in source order: the safe button (Cancel, Keep working) on top,
+     where focus already starts, and the action under it, so a red Exit or
+     Delete is never the first, biggest target on a phone */
   .confirm-dialog__buttons {
-    flex-direction: column-reverse;
+    flex-direction: column;
   }
 
   .confirm-dialog__buttons .btn {
