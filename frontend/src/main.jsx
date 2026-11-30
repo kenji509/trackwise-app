@@ -75,6 +75,7 @@ import {
   availableQuizViews,
   createAttempt,
   listNumbers,
+  restoreProgress,
   secondsUntil,
   toAttemptBody,
 } from './quizAttempt.js'
@@ -146,6 +147,55 @@ function readStoredUser() {
     return isValidUser(user) ? user : null
   } catch {
     return null
+  }
+}
+
+// A quiz in progress (start time, answers, review marks), kept for this tab
+// only in sessionStorage so a reload or an accidental navigation doesn't lose
+// it. One entry per student and quiz, saved on every change and cleared on
+// submit, on Exit and on logout. Guarded like the preferences above.
+const PROGRESS_PREFIX = 'trackwise:progress:'
+
+function progressKey(studentId, quizId) {
+  return `${PROGRESS_PREFIX}${studentId}:${quizId}`
+}
+
+function readProgress(studentId, quizId) {
+  try {
+    return JSON.parse(sessionStorage.getItem(progressKey(studentId, quizId)))
+  } catch {
+    return null
+  }
+}
+
+function saveProgress(studentId, attempt, answers, marked) {
+  try {
+    sessionStorage.setItem(
+      progressKey(studentId, attempt.quiz.quizId),
+      JSON.stringify({ startedAt: attempt.startedAt, answers, marked }),
+    )
+  } catch {
+    // Storage blocked or full: the quiz still works, a reload just loses it
+  }
+}
+
+function clearProgress(studentId, quizId) {
+  try {
+    sessionStorage.removeItem(progressKey(studentId, quizId))
+  } catch {
+    // Storage blocked: nothing was kept
+  }
+}
+
+function clearAllProgress() {
+  try {
+    const keys = []
+    for (let index = 0; index < sessionStorage.length; index += 1) keys.push(sessionStorage.key(index))
+    for (const key of keys) {
+      if (key?.startsWith(PROGRESS_PREFIX)) sessionStorage.removeItem(key)
+    }
+  } catch {
+    // Storage blocked: nothing was kept
   }
 }
 
@@ -1395,16 +1445,23 @@ function StudentApp({ user, onLogout }) {
       const playable = list.filter((question) => question.choices?.length > 0)
       if (playable.length === 0) throw new Error('This quiz has no questions to answer yet.')
 
-      const next = createAttempt(quiz, playable)
+      // Picks up a quiz this tab was in the middle of, on its original clock,
+      // or starts fresh (restoreProgress)
+      const now = Date.now()
+      const restored = restoreProgress(readProgress(user.userId, quiz.quizId), quiz, playable, now)
+      const next = createAttempt(quiz, playable, restored ? restored.startedAt : now)
+      const nextAnswers = restored ? restored.answers : {}
+      const nextMarked = restored ? restored.marked : {}
+      saveProgress(user.userId, next, nextAnswers, nextMarked)
       // A retake from Results leaves Results behind, so exiting the quiz goes
       // back to Available Quizzes as its Exit dialog says
       if (resultId !== null) showPageUrl('quizzes')
       flushSync(() => {
         setAttempt(next)
-        setSecondsLeft(next.totalSeconds)
+        setSecondsLeft(secondsUntil(next.deadline, now))
         setCurrent(0)
-        setAnswers({})
-        setMarked({})
+        setAnswers(nextAnswers)
+        setMarked(nextMarked)
         setConfirming(null)
         setFinished(null)
         setStartingId(null)
@@ -1421,12 +1478,17 @@ function StudentApp({ user, onLogout }) {
     }
   }
 
+  // Each change is also saved for this tab, so a reload doesn't lose it
   function selectChoice(questionId, choiceId) {
-    setAnswers({ ...answers, [questionId]: choiceId })
+    const next = { ...answers, [questionId]: choiceId }
+    setAnswers(next)
+    saveProgress(user.userId, attempt, next, marked)
   }
 
   function toggleMark(questionId) {
-    setMarked({ ...marked, [questionId]: !marked[questionId] })
+    const next = { ...marked, [questionId]: !marked[questionId] }
+    setMarked(next)
+    saveProgress(user.userId, attempt, answers, next)
   }
 
   function finishQuiz(reason) {
@@ -1445,6 +1507,7 @@ function StudentApp({ user, onLogout }) {
     setSubmitError('')
     try {
       const saved = await api.submitAttempt(toAttemptBody(attempt, answers, user.userId))
+      clearProgress(user.userId, attempt.quiz.quizId)
       showResultUrl(saved.attemptId)
       flushSync(() => {
         setResult(saved)
@@ -1464,7 +1527,9 @@ function StudentApp({ user, onLogout }) {
     }
   }
 
+  // Every way out without submitting; the answers aren't kept, as its dialogs say
   function leaveQuiz() {
+    if (attempt) clearProgress(user.userId, attempt.quiz.quizId)
     flushSync(() => {
       setConfirming(null)
       setAttempt(null)
@@ -1910,6 +1975,7 @@ function Root() {
 
   function logout() {
     removeStored(USER_KEY)
+    clearAllProgress()
     flushSync(() => setUser(null))
     focusById('auth-title')
   }

@@ -13,10 +13,28 @@ export function pastSubmitGrace(attempt, now) {
   return now > attempt.deadline + SUBMIT_GRACE_MS
 }
 
-export function createAttempt(quiz, questions) {
+export function createAttempt(quiz, questions, startedAt = Date.now()) {
   const totalSeconds = quiz.timeLimitMin * 60
-  const startedAt = Date.now()
   return { quiz, questions, totalSeconds, startedAt, deadline: startedAt + totalSeconds * 1000 }
+}
+
+// Answers kept from before a reload (main.jsx saves them in sessionStorage)
+// pick up where they left off: the same start time, so time away still counts,
+// and only the answers and review marks that still fit this quiz's questions
+// and choices. Null when there's nothing usable or its time already ran out,
+// which means a fresh start.
+export function restoreProgress(saved, quiz, questions, now) {
+  if (!saved || !Number.isFinite(saved.startedAt) || saved.startedAt > now) return null
+  if (saved.startedAt + quiz.timeLimitMin * 60 * 1000 <= now) return null
+
+  const answers = {}
+  const marked = {}
+  for (const question of questions) {
+    const choiceId = saved.answers?.[question.questionId]
+    if (question.choices.some((choice) => choice.choiceId === choiceId)) answers[question.questionId] = choiceId
+    if (saved.marked?.[question.questionId] === true) marked[question.questionId] = true
+  }
+  return { startedAt: saved.startedAt, answers, marked }
 }
 
 function localDateTime(time) {
