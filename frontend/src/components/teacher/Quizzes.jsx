@@ -155,7 +155,8 @@ function Quizzes({
           <EmptyIllustration />
           <h3 className="empty__title">Let’s make your first quiz</h3>
           <div className="empty__actions">
-            <button type="button" className="btn btn-primary" onClick={onAdd}>
+            {/* Secondary: the banner's New quiz is this screen's one primary action */}
+            <button type="button" className="btn btn-secondary" onClick={onAdd}>
               <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 5v14M5 12h14" />
               </svg>
