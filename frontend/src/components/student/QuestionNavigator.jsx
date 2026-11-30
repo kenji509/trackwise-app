@@ -10,7 +10,9 @@ function FlagIcon({ className }) {
   )
 }
 
-function QuestionNavigator({ questions, current, answers, marked, answeredCount, onJump, onSubmit }) {
+// submitReady: on the last question or with every question answered. Only then
+// is Submit quiz the primary button; before that it is secondary and Next leads.
+function QuestionNavigator({ questions, current, answers, marked, answeredCount, submitReady, onJump, onSubmit }) {
   return (
     <section className="question-nav" aria-labelledby="question-nav-title">
       <div className="question-nav__head">
@@ -63,7 +65,11 @@ function QuestionNavigator({ questions, current, answers, marked, answeredCount,
         </li>
       </ul>
 
-      <button type="button" className="btn btn-primary question-nav__submit" onClick={onSubmit}>
+      <button
+        type="button"
+        className={`btn ${submitReady ? 'btn-primary' : 'btn-secondary'} question-nav__submit`}
+        onClick={onSubmit}
+      >
         <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="9" />
           <path d="m8 12 3 3 5-6" />

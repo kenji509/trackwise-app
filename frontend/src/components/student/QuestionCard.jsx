@@ -13,6 +13,7 @@ function QuestionCard({
   onToggleMark,
   onPrevious,
   onNext,
+  submitReady,
 }) {
   const isFirst = number === 1
   const isLast = number === total
@@ -75,9 +76,10 @@ function QuestionCard({
             </svg>
             Previous
           </button>
+          {/* Secondary once Submit quiz becomes the primary button (submitReady) */}
           <button
             type="button"
-            className="btn btn-primary"
+            className={submitReady ? 'btn btn-secondary' : 'btn btn-primary'}
             aria-disabled={isLast || undefined}
             onClick={isLast ? undefined : onNext}
           >

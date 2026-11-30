@@ -1570,6 +1570,9 @@ function StudentApp({ user, onLogout }) {
     const summary = attemptSummary(attempt.questions, answers, marked)
     const question = attempt.questions[current]
     const unansweredCount = summary.unanswered.length
+    // Submit quiz is the one primary button on the last question or once every
+    // question is answered; until then Next is
+    const submitReady = current === summary.total - 1 || unansweredCount === 0
 
     return (
       <>
@@ -1600,6 +1603,7 @@ function StudentApp({ user, onLogout }) {
               answers={answers}
               marked={marked}
               answeredCount={summary.answeredCount}
+              submitReady={submitReady}
               onJump={setCurrent}
               onSubmit={() => setConfirming('submit')}
             />
@@ -1615,6 +1619,7 @@ function StudentApp({ user, onLogout }) {
             onToggleMark={() => toggleMark(question.questionId)}
             onPrevious={() => setCurrent(current - 1)}
             onNext={() => setCurrent(current + 1)}
+            submitReady={submitReady}
           />
         </QuizLayout>
 
