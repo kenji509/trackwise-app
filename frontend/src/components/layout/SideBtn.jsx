@@ -50,35 +50,18 @@ const icons = {
   ),
 }
 
-// Demo items: the click is cancelled, so the URL and page stay as they are,
-// and stopping it here keeps the mobile drawer open (Header closes the
-// drawer when a link inside it is clicked).
-function ignoreClick(event) {
-  event.preventDefault()
-  event.stopPropagation()
-}
-
-// One navigation link (see navSections in main.jsx).
-// demo: a placeholder for a page that isn't built yet. It carries a small
-// "Soon" tag, does nothing when clicked, and is announced as unavailable.
-function SideBtn({ icon, label, active, demo }) {
+// One navigation link (see navSections in main.jsx). The link goes to
+// #<icon>, which the page follows (hash routing in main.jsx).
+function SideBtn({ icon, label, active }) {
   return (
     <li>
-      <a
-        href={`#${icon}`}
-        className="side-btn"
-        aria-current={active ? 'page' : undefined}
-        aria-disabled={demo ? true : undefined}
-        onClick={demo ? ignoreClick : undefined}
-        title={demo ? `${label} (soon)` : label}
-      >
+      <a href={`#${icon}`} className="side-btn" aria-current={active ? 'page' : undefined} title={label}>
         <span className="side-btn__icon">
           <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
             {icons[icon]}
           </svg>
         </span>
         <span className="side-btn__label">{label}</span>
-        {demo && <span className="side-btn__soon">Soon</span>}
       </a>
     </li>
   )

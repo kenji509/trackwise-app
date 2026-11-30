@@ -1,0 +1,71 @@
+.all-topics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Same white card as the Questions page */
+.all-topics__card {
+  min-width: 0;
+  padding: var(--space-2) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.all-topics__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Topic name (square swatch + name) on the left, question count on the right */
+.all-topics__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.all-topics__item:first-child {
+  border-top: 0;
+}
+
+.all-topics__name {
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.all-topics__count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.all-topics__count--none {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.all-topics__skeleton {
+  height: 18px;
+  margin: var(--space-4) 0;
+}
+
+.all-topics__skeleton:nth-child(2) {
+  width: 70%;
+}
+
+.all-topics__skeleton:nth-child(3) {
+  width: 50%;
+}
+
+@media (max-width: 767px) {
+  .all-topics__card {
+    padding: var(--space-1) var(--space-4);
+  }
+}

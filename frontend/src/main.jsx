@@ -41,6 +41,7 @@ import ClassProgress from './components/teacher/ClassProgress.jsx'
 import ClassFilters from './components/teacher/ClassFilters.jsx'
 import Dashboard from './components/teacher/Dashboard.jsx'
 import AllQuestions from './components/teacher/AllQuestions.jsx'
+import AllTopics from './components/teacher/AllTopics.jsx'
 import * as api from './api.js'
 import { emptyForm, toForm, toRequestBody, validateQuiz } from './quizForm.js'
 import {
@@ -91,11 +92,10 @@ import {
 import { makeSampleData } from './sampleData.js'
 import { buildProgress, historyViews, lastScores } from './progressData.js'
 import { buildClassProgress, classFilterOptions } from './classData.js'
-import { dashboardTiles, questionGroups, questionTopicOptions } from './teachingData.js'
+import { dashboardTiles, questionGroups, questionTopicOptions, topicRows } from './teachingData.js'
 import { useServerData } from './useServerData.js'
 
-// Navigation. Dashboard, Quizzes, Class Progress and Questions are built; items
-// marked demo are placeholders for the demo: clicking them does nothing (see SideBtn).
+// Navigation: every teacher page is built
 const navSections = [
   {
     label: 'Teaching',
@@ -104,7 +104,7 @@ const navSections = [
       { id: 'quizzes', label: 'Quizzes' },
       { id: 'class', label: 'Class Progress' },
       { id: 'questions', label: 'Questions' },
-      { id: 'topics', label: 'Topics', demo: true },
+      { id: 'topics', label: 'Topics' },
     ],
   },
 ]
@@ -172,13 +172,14 @@ function pageFromHash(pages) {
   return pages.includes(hash.slice(1)) ? hash.slice(1) : null
 }
 
-// Teacher URL: '' or #quizzes, #dashboard, #class, #questions
-const TEACHER_PAGES = ['dashboard', 'class', 'questions']
+// Teacher URL: '' or #quizzes, #dashboard, #class, #questions, #topics
+const TEACHER_PAGES = ['dashboard', 'class', 'questions', 'topics']
 const TEACHER_PAGE_TITLES = {
   quizzes: 'Quizzes',
   dashboard: 'Dashboard',
   class: 'Class Progress',
   questions: 'Questions',
+  topics: 'Topics',
 }
 
 // Server data for the teacher pages other than Quizzes (see useServerData).
@@ -191,6 +192,10 @@ function loadDashboardData() {
 
 function loadQuestionsData() {
   return Promise.all([api.getQuestions(), api.getQuizzes()]).then(([questions, quizzes]) => ({ questions, quizzes }))
+}
+
+function loadTopicsData() {
+  return Promise.all([api.getTopics(), api.getQuestions()]).then(([topics, questions]) => ({ topics, questions }))
 }
 
 function loadClassData() {
@@ -253,11 +258,12 @@ function App({ user, onLogout }) {
 
   // Which page shows: 'quizzes' or 'class' (from the URL hash)
   const [page, setPage] = useState(readTeacherPage)
-  // Dashboard, Class Progress and Questions data, always from the server (never
-  // the sample quizzes), reloaded each time the page opens
+  // Data for the pages other than Quizzes, always from the server (never the
+  // sample quizzes), reloaded each time the page opens
   const dashboardServer = useServerData(page === 'dashboard', loadDashboardData)
   const classServer = useServerData(page === 'class', loadClassData)
   const questionsServer = useServerData(page === 'questions', loadQuestionsData)
+  const topicsServer = useServerData(page === 'topics', loadTopicsData)
   // Questions page topic filter ('' = all); kept while switching pages, not saved
   const [questionTopic, setQuestionTopic] = useState('')
   const classData = classServer.data
@@ -548,7 +554,6 @@ function App({ user, onLogout }) {
           icon={item.id}
           label={item.label}
           active={item.id === page}
-          demo={item.demo}
         />
       ))}
     </SideSection>
@@ -1021,6 +1026,14 @@ function App({ user, onLogout }) {
                   topicId={questionTopic}
                   topicOptions={questionsServer.data ? questionTopicOptions(questionsServer.data.questions) : []}
                   onTopicChange={setQuestionTopic}
+                />
+              )}
+              {page === 'topics' && (
+                <AllTopics
+                  loading={topicsServer.loading}
+                  loadError={topicsServer.error}
+                  onRetry={topicsServer.retry}
+                  topics={topicsServer.data ? topicRows(topicsServer.data.topics, topicsServer.data.questions) : []}
                 />
               )}
               {page === 'class' && (

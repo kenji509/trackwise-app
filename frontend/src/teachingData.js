@@ -79,3 +79,21 @@ export function questionTopicOptions(questions) {
   }
   return [...topics.values()].sort((a, b) => a.label.localeCompare(b.label))
 }
+
+// Topics page: every topic with how many questions use it, most used first,
+// then A–Z
+export function topicRows(topics, questions) {
+  const counts = new Map()
+  for (const question of questions) {
+    const topicId = question.topic?.topicId
+    if (topicId != null) counts.set(topicId, (counts.get(topicId) || 0) + 1)
+  }
+  return topics
+    .map((topic) => ({
+      topicId: topic.topicId,
+      name: topic.name,
+      accent: topicAccent(topic.topicId),
+      count: counts.get(topic.topicId) || 0,
+    }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+}
