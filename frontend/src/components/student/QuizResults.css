@@ -23,7 +23,7 @@
 }
 
 .quiz-results__review,
-.quiz-results__done {
+.quiz-results__actions {
   grid-column: 1 / -1;
 }
 
@@ -114,12 +114,9 @@
   font-size: 1.5rem;
 }
 
+/* Plain text: the level badge under the ring carries the level (icon and word) */
 .quiz-results__percent {
-  padding: 2px 10px;
-  border-radius: var(--radius-full);
-  background: var(--color-sunny);
-  color: var(--color-on-sunny);
-  font-size: var(--text-sm);
+  color: var(--color-text-muted);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -133,10 +130,21 @@
   font-size: var(--text-lg);
 }
 
-.quiz-results__done {
-  justify-self: center;
+.quiz-results__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.quiz-results__retake {
   min-width: 240px;
   margin-bottom: var(--lip);
+}
+
+.quiz-results__retake-error {
+  max-width: 44ch;
+  text-align: center;
 }
 
 @media (max-width: 1023px) {
@@ -171,8 +179,11 @@
     font-size: 1.25rem;
   }
 
-  .quiz-results__done {
-    justify-self: stretch;
+  .quiz-results__actions {
+    align-items: stretch;
+  }
+
+  .quiz-results__retake {
     min-width: 0;
   }
 }

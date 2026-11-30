@@ -1392,6 +1392,9 @@ function StudentApp({ user, onLogout }) {
       if (playable.length === 0) throw new Error('This quiz has no questions to answer yet.')
 
       const next = createAttempt(quiz, playable)
+      // A retake from Results leaves Results behind, so exiting the quiz goes
+      // back to Available Quizzes as its Exit dialog says
+      if (resultId !== null) showPageUrl('quizzes')
       flushSync(() => {
         setAttempt(next)
         setSecondsLeft(next.totalSeconds)
@@ -1401,6 +1404,10 @@ function StudentApp({ user, onLogout }) {
         setConfirming(null)
         setFinished(null)
         setStartingId(null)
+        setResultId(null)
+        setResultError('')
+        setResultOrigin(null)
+        setPage('quizzes')
       })
       window.scrollTo(0, 0)
       focusById('question-text')
@@ -1674,8 +1681,9 @@ function StudentApp({ user, onLogout }) {
           <QuizResults
             result={result}
             timedOut={timedOutId === result.attemptId}
-            onDone={leaveResults}
-            doneLabel={resultBackLabel}
+            onRetake={() => startQuiz(result.quiz)}
+            retaking={startingId === result.quiz.quizId}
+            retakeError={startError?.quizId === result.quiz.quizId ? startError.message : ''}
           />
         </QuizLayout>
       </>

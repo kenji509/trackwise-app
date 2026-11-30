@@ -1,5 +1,7 @@
 import AnswerReview from './AnswerReview.jsx'
 import TopicBreakdown from './TopicBreakdown.jsx'
+import LevelBadge from '../shared/LevelBadge.jsx'
+import { levelFor } from '../../progressData.js'
 import { resultSummary } from '../../quizAttempt.js'
 import './QuizResults.css'
 
@@ -16,8 +18,12 @@ function submittedText(value) {
   return Number.isNaN(date.getTime()) ? '' : `Submitted ${submittedFormat.format(date)}`
 }
 
-function QuizResults({ result, timedOut, onDone, doneLabel = 'Back to Available Quizzes' }) {
+// The header's back button is the one way out; the button at the end retakes
+// the same quiz (onRetake), showing "Starting…" while it loads and an error
+// under it if it can't start.
+function QuizResults({ result, timedOut, onRetake, retaking, retakeError }) {
   const summary = resultSummary(result)
+  const level = levelFor(summary.percent)
   const submitted = submittedText(result.submittedAt)
   const misses = [
     summary.wrong > 0 && `${summary.wrong} incorrect`,
@@ -67,6 +73,7 @@ function QuizResults({ result, timedOut, onDone, doneLabel = 'Back to Available 
             </span>
           </p>
         </div>
+        <LevelBadge level={level} />
 
         {misses && <p className="quiz-results__misses">{misses}</p>}
       </section>
@@ -85,9 +92,16 @@ function QuizResults({ result, timedOut, onDone, doneLabel = 'Back to Available 
         <AnswerReview answers={result.answers || []} />
       </section>
 
-      <button type="button" className="btn btn-primary quiz-results__done" onClick={onDone}>
-        {doneLabel}
-      </button>
+      <div className="quiz-results__actions">
+        <button type="button" className="btn btn-primary quiz-results__retake" onClick={onRetake} disabled={retaking}>
+          {retaking ? 'Starting…' : 'Try again'}
+        </button>
+        {retakeError && (
+          <p className="alert quiz-results__retake-error" role="alert">
+            {retakeError}
+          </p>
+        )}
+      </div>
     </div>
   )
 }
