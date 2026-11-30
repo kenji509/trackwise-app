@@ -887,9 +887,10 @@ function App({ user, onLogout }) {
                 </svg>
                 <span className="quiz-layout__exit-label">Back to Quizzes</span>
               </button>
+              {/* Primary only while something is unsaved; once saved it steps back */}
               <button
                 type="button"
-                className="btn btn-primary"
+                className={unsavedDrafts.length > 0 ? 'btn btn-primary' : 'btn btn-secondary'}
                 onClick={saveDrafts}
                 disabled={managerState === 'loading' || managerState === 'error'}
               >

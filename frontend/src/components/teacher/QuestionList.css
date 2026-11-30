@@ -162,8 +162,40 @@
   width: 100%;
 }
 
+/* Phones only (below) */
+.question-list__toggle {
+  display: none;
+}
+
 @media (max-width: 767px) {
   .question-list {
     padding: var(--space-4);
+  }
+
+  /* "Questions 5" on the left, the Show all toggle on the right */
+  .question-list__head {
+    justify-content: flex-start;
+  }
+
+  .question-list__toggle {
+    display: inline-flex;
+    margin-left: auto;
+    margin-right: calc(-1 * var(--space-2));
+    padding: 0 var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .question-list__toggle .icon {
+    width: 18px;
+    height: 18px;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .question-list[data-expanded='true'] .question-list__toggle .icon {
+    transform: rotate(180deg);
+  }
+
+  .question-list[data-expanded='false'] .question-list__items {
+    display: none;
   }
 }

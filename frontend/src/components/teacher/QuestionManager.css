@@ -104,6 +104,11 @@
     padding: var(--space-4);
   }
 
+  /* Teacher, time limit and date on one row, so the editor starts higher */
+  .question-manager__facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .question-manager__placeholder {
     padding: var(--space-7) var(--space-4);
     border-radius: var(--radius-md);

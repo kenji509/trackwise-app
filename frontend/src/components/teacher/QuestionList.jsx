@@ -1,27 +1,58 @@
+import { useState } from 'react'
 import './QuestionList.css'
 
+// On phones (QuestionList.css, 767px and below) the question rows fold away
+// behind a "Show all" toggle, so the editor comes up sooner; picking or adding
+// a question folds them again. Wider screens always show the rows.
 function QuestionList({ items, current, loading, emptyText = 'No questions yet.', status, busy, onSelect, onAdd }) {
+  const [expanded, setExpanded] = useState(false)
+  const hasItems = !loading && items.length > 0
+
+  function select(index) {
+    setExpanded(false)
+    onSelect(index)
+  }
+
+  function add() {
+    setExpanded(false)
+    onAdd()
+  }
+
   return (
-    <section className="question-list" aria-labelledby="question-list-title">
+    <section className="question-list" data-expanded={expanded} aria-labelledby="question-list-title">
       <div className="question-list__head">
         <h2 id="question-list-title" className="question-list__title">
           Questions
         </h2>
         {!loading && <span className="question-list__count">{items.length}</span>}
+        {hasItems && (
+          <button
+            type="button"
+            className="btn btn-ghost question-list__toggle"
+            aria-expanded={expanded}
+            aria-controls="question-list-items"
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? 'Hide' : 'Show all'}
+            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        )}
       </div>
 
       {loading && <p className="question-list__empty">Loading questions…</p>}
       {!loading && items.length === 0 && <p className="question-list__empty">{emptyText}</p>}
 
-      {!loading && items.length > 0 && (
-        <ol className="question-list__items">
+      {hasItems && (
+        <ol id="question-list-items" className="question-list__items">
           {items.map((item, index) => (
             <li key={item.key}>
               <button
                 type="button"
                 className="question-list__item"
                 aria-current={index === current ? 'true' : undefined}
-                onClick={() => onSelect(index)}
+                onClick={() => select(index)}
               >
                 <span className="question-list__number" aria-hidden="true">
                   {index + 1}
@@ -63,7 +94,7 @@ function QuestionList({ items, current, loading, emptyText = 'No questions yet.'
         id="question-list-add"
         type="button"
         className="btn btn-secondary question-list__add"
-        onClick={onAdd}
+        onClick={add}
         disabled={loading || busy}
       >
         <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
