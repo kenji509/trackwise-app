@@ -1,0 +1,18 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.dashboard__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Phone: the two links stack at full width */
+@media (max-width: 559px) {
+  .dashboard__links .btn {
+    flex: 1 1 100%;
+  }
+}

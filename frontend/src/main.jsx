@@ -39,6 +39,7 @@ import ProgressSummary from './components/student/ProgressSummary.jsx'
 import QuizHistory from './components/student/QuizHistory.jsx'
 import ClassProgress from './components/teacher/ClassProgress.jsx'
 import ClassFilters from './components/teacher/ClassFilters.jsx'
+import Dashboard from './components/teacher/Dashboard.jsx'
 import * as api from './api.js'
 import { emptyForm, toForm, toRequestBody, validateQuiz } from './quizForm.js'
 import {
@@ -89,14 +90,16 @@ import {
 import { makeSampleData } from './sampleData.js'
 import { buildProgress, historyViews, lastScores } from './progressData.js'
 import { buildClassProgress, classFilterOptions } from './classData.js'
+import { dashboardTiles } from './teachingData.js'
+import { useServerData } from './useServerData.js'
 
-// Navigation. Quizzes and Class Progress are built; items marked demo are
-// placeholders for the demo: clicking them does nothing (see SideBtn).
+// Navigation. Dashboard, Quizzes and Class Progress are built; items marked
+// demo are placeholders for the demo: clicking them does nothing (see SideBtn).
 const navSections = [
   {
     label: 'Teaching',
     items: [
-      { id: 'dashboard', label: 'Dashboard', demo: true },
+      { id: 'dashboard', label: 'Dashboard' },
       { id: 'quizzes', label: 'Quizzes' },
       { id: 'class', label: 'Class Progress' },
       { id: 'questions', label: 'Questions', demo: true },
@@ -168,9 +171,23 @@ function pageFromHash(pages) {
   return pages.includes(hash.slice(1)) ? hash.slice(1) : null
 }
 
-// Teacher URL: '' or #quizzes, #class
-const TEACHER_PAGES = ['class']
-const TEACHER_PAGE_TITLES = { quizzes: 'Quizzes', class: 'Class Progress' }
+// Teacher URL: '' or #quizzes, #dashboard, #class
+const TEACHER_PAGES = ['dashboard', 'class']
+const TEACHER_PAGE_TITLES = { quizzes: 'Quizzes', dashboard: 'Dashboard', class: 'Class Progress' }
+
+// Server data for the teacher pages other than Quizzes (see useServerData).
+// Defined here, outside App, so each loader is the same function on every render.
+function loadDashboardData() {
+  return Promise.all([api.getQuizzes(), api.getQuestions(), api.getTopics(), api.getAllAttempts()]).then(
+    ([quizzes, questions, topics, attempts]) => ({ quizzes, questions, topics, attempts }),
+  )
+}
+
+function loadClassData() {
+  return Promise.all([api.getQuizzes(), api.getStudents(), api.getAllAttempts()]).then(
+    ([quizzes, students, attempts]) => ({ quizzes, students, attempts }),
+  )
+}
 
 function readTeacherPage() {
   return pageFromHash(TEACHER_PAGES) ?? 'quizzes'
@@ -226,11 +243,11 @@ function App({ user, onLogout }) {
 
   // Which page shows: 'quizzes' or 'class' (from the URL hash)
   const [page, setPage] = useState(readTeacherPage)
-  // Class Progress data: { quizzes, students, attempts }, always from the server
-  // (never the sample quizzes), reloaded each time the page opens
-  const [classData, setClassData] = useState(null)
-  const [classError, setClassError] = useState('')
-  const [classLoad, setClassLoad] = useState(0)
+  // Dashboard and Class Progress data, always from the server (never the
+  // sample quizzes), reloaded each time the page opens
+  const dashboardServer = useServerData(page === 'dashboard', loadDashboardData)
+  const classServer = useServerData(page === 'class', loadClassData)
+  const classData = classServer.data
   // Class Progress filters ('' = all); kept while switching pages, not saved
   const [classFilter, setClassFilter] = useState({ sectionId: '', studentId: '' })
 
@@ -350,32 +367,6 @@ function App({ user, onLogout }) {
       ignore = true
     }
   }, [loadAttempt, sampleMode])
-
-  const showingClass = page === 'class'
-
-  useEffect(() => {
-    if (!showingClass) return
-    let ignore = false
-
-    Promise.all([api.getQuizzes(), api.getStudents(), api.getAllAttempts()])
-      .then(([quizList, studentList, attemptList]) => {
-        if (ignore) return
-        setClassData({ quizzes: quizList, students: studentList, attempts: attemptList })
-        setClassError('')
-      })
-      .catch((error) => {
-        if (!ignore) setClassError(error.message)
-      })
-
-    return () => {
-      ignore = true
-    }
-  }, [showingClass, classLoad])
-
-  function retryClass() {
-    setClassError('')
-    setClassLoad(classLoad + 1)
-  }
 
   // A new section keeps the chosen student only if they are in it
   function changeClassSection(sectionId) {
@@ -531,7 +522,7 @@ function App({ user, onLogout }) {
   }))
 
   const classProgress =
-    showingClass && classData
+    page === 'class' && classData
       ? buildClassProgress(classData.quizzes, classData.students, classData.attempts, classFilter)
       : null
 
@@ -993,32 +984,42 @@ function App({ user, onLogout }) {
             {navigation}
           </Header>
 
-          {page === 'class' ? (
-            <MainContent title={TEACHER_PAGE_TITLES.class} plain>
-              <ClassProgress
-                loading={classData === null && classError === ''}
-                loadError={classError}
-                onRetry={retryClass}
-                progress={classProgress}
-                onClearFilters={clearClassFilter}
-                filters={
-                  classProgress && (
-                    <ClassFilters
-                      sectionId={classFilter.sectionId}
-                      studentId={classFilter.studentId}
-                      options={classFilterOptions(classData.students, classFilter.sectionId)}
-                      countText={
-                        classProgress.shownStudentCount === classProgress.studentCount
-                          ? plural(classProgress.studentCount, 'student')
-                          : `Showing ${classProgress.shownStudentCount} of ${plural(classProgress.studentCount, 'student')}`
-                      }
-                      onSectionChange={changeClassSection}
-                      onStudentChange={(studentId) => setClassFilter({ ...classFilter, studentId })}
-                      onClear={clearClassFilter}
-                    />
-                  )
-                }
-              />
+          {page !== 'quizzes' ? (
+            <MainContent title={TEACHER_PAGE_TITLES[page]} plain>
+              {page === 'dashboard' && (
+                <Dashboard
+                  loading={dashboardServer.loading}
+                  loadError={dashboardServer.error}
+                  onRetry={dashboardServer.retry}
+                  tiles={dashboardTiles(dashboardServer.data)}
+                />
+              )}
+              {page === 'class' && (
+                <ClassProgress
+                  loading={classServer.loading}
+                  loadError={classServer.error}
+                  onRetry={classServer.retry}
+                  progress={classProgress}
+                  onClearFilters={clearClassFilter}
+                  filters={
+                    classProgress && (
+                      <ClassFilters
+                        sectionId={classFilter.sectionId}
+                        studentId={classFilter.studentId}
+                        options={classFilterOptions(classData.students, classFilter.sectionId)}
+                        countText={
+                          classProgress.shownStudentCount === classProgress.studentCount
+                            ? plural(classProgress.studentCount, 'student')
+                            : `Showing ${classProgress.shownStudentCount} of ${plural(classProgress.studentCount, 'student')}`
+                        }
+                        onSectionChange={changeClassSection}
+                        onStudentChange={(studentId) => setClassFilter({ ...classFilter, studentId })}
+                        onClear={clearClassFilter}
+                      />
+                    )
+                  }
+                />
+              )}
             </MainContent>
           ) : (
             <MainContent
