@@ -31,6 +31,8 @@ import com.csit321g2.bainabai.trackwise.repository.UserRepository;
 @Service
 public class AttemptService {
 
+    private static final long GRACE_SECONDS = 30;
+
     @Autowired
     AttemptRepository repo;
 
@@ -116,8 +118,18 @@ public class AttemptService {
 
         LocalDateTime submittedAt = LocalDateTime.now();
         LocalDateTime startedAt = attempt.getStartedAt();
-        if (startedAt == null || startedAt.isAfter(submittedAt)) {
+        if (startedAt == null) {
+            throw new IllegalArgumentException("Start time is required!");
+        }
+        if (startedAt.isAfter(submittedAt.plusSeconds(GRACE_SECONDS))) {
+            throw new IllegalArgumentException("Start time is in the future!");
+        }
+        if (startedAt.isAfter(submittedAt)) {
             startedAt = submittedAt;
+        }
+        int limit = quiz.getTimeLimitMin();
+        if (submittedAt.isAfter(startedAt.plusMinutes(limit).plusSeconds(GRACE_SECONDS))) {
+            throw new IllegalArgumentException("Time limit of " + limit + (limit == 1 ? " minute" : " minutes") + " was exceeded!");
         }
 
         AttemptEntity graded = new AttemptEntity(quiz, student, startedAt, submittedAt);

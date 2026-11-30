@@ -29,7 +29,7 @@ Each controller is mounted at `/<entity>/api` and has the same method names:
 | Quiz     | `/quiz/api`      | same pattern with `Quiz` / `Quizzes`, including `GET /getQuiz/{id}` |
 | Question | `/question/api`  | same pattern with `Question` / `Questions`, including `GET /getQuestion/{id}` |
 | Choice   | `/choice/api`    | same pattern with `Choice` / `Choices`, including `GET /getChoice/{id}` |
-| Attempt  | `/attempt/api`   | `POST /submitAttempt` (grades the answers and saves them), `GET /getAttempt/{id}`, `GET /getAttemptsByStudent/{studentId}`, `GET /getAllAttempts` (every attempt with its answers, newest first); answers are saved with their attempt and have no controller of their own |
+| Attempt  | `/attempt/api`   | `POST /submitAttempt` (grades the answers and saves them; 400 when `startedAt` is missing, more than 30 seconds in the future, or the quiz's time limit plus 30 seconds has passed, and then nothing is saved), `GET /getAttempt/{id}`, `GET /getAttemptsByStudent/{studentId}`, `GET /getAllAttempts` (every attempt with its answers, newest first); answers are saved with their attempt and have no controller of their own |
 
 All seven are built (answers are saved through `POST /attempt/api/submitAttempt`; Answer has no controller of its own); the refactor to the four-package structure is done. Not yet tested in Postman.
 

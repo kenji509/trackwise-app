@@ -5,6 +5,14 @@ export function availableQuizViews(views) {
   return filterAndSort(playable, { search: '', teacherId: '', topicId: '', sort: 'newest' })
 }
 
+// The server rejects a submission that arrives more than this long after the
+// time limit (AttemptService.GRACE_SECONDS), so a retry after it can't succeed
+export const SUBMIT_GRACE_MS = 30 * 1000
+
+export function pastSubmitGrace(attempt, now) {
+  return now > attempt.deadline + SUBMIT_GRACE_MS
+}
+
 export function createAttempt(quiz, questions) {
   const totalSeconds = quiz.timeLimitMin * 60
   const startedAt = Date.now()

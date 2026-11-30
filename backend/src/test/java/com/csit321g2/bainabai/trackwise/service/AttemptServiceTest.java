@@ -1,7 +1,9 @@
 package com.csit321g2.bainabai.trackwise.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -112,6 +114,57 @@ class AttemptServiceTest {
         assertThat(saved.getAnswers()).hasSize(2);
         assertThat(saved.getAnswers()).extracting(AnswerEntity::getCorrect).containsExactly(true, false);
         assertThat(saved.getAnswers().get(1).getChoice()).isNull();
+    }
+
+    @Test
+    void aSubmissionInsideTheGracePeriodIsSaved() {
+        AttemptEntity saved = service.submitAttempt(attempt(
+                LocalDateTime.now().minusMinutes(10).minusSeconds(20),
+                answer(first, reference(11))));
+
+        assertThat(saved.getScore()).isEqualTo(1);
+        verify(repo).save(any(AttemptEntity.class));
+    }
+
+    @Test
+    void aLateSubmissionIsRejectedAndNothingIsSaved() {
+        assertThatThrownBy(() -> service.submitAttempt(attempt(
+                LocalDateTime.now().minusMinutes(11),
+                answer(first, reference(11)))))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Time limit of 10 minutes was exceeded!");
+
+        verify(repo, never()).save(any(AttemptEntity.class));
+        verify(answerRepo, never()).saveAll(any());
+    }
+
+    @Test
+    void aMissingStartTimeIsRejected() {
+        assertThatThrownBy(() -> service.submitAttempt(attempt(null, answer(first, reference(11)))))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Start time is required!");
+
+        verify(repo, never()).save(any(AttemptEntity.class));
+    }
+
+    @Test
+    void aStartTimeInTheFutureIsRejected() {
+        assertThatThrownBy(() -> service.submitAttempt(attempt(
+                LocalDateTime.now().plusMinutes(5),
+                answer(first, reference(11)))))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Start time is in the future!");
+
+        verify(repo, never()).save(any(AttemptEntity.class));
+    }
+
+    @Test
+    void aSmallClockDriftIsTreatedAsNow() {
+        AttemptEntity saved = service.submitAttempt(attempt(
+                LocalDateTime.now().plusSeconds(10),
+                answer(first, reference(11))));
+
+        assertThat(saved.getStartedAt()).isEqualTo(saved.getSubmittedAt());
     }
 
     private QuestionEntity question(int id) {

@@ -72,6 +72,7 @@ import {
 } from './authForm.js'
 import {
   attemptSummary,
+  pastSubmitGrace,
   availableQuizViews,
   createAttempt,
   listNumbers,
@@ -1228,6 +1229,8 @@ function StudentApp({ user, onLogout }) {
   const [confirming, setConfirming] = useState(null)
   const [finished, setFinished] = useState(null)
   const [submitError, setSubmitError] = useState('')
+  // The failed submit came after the server's grace period, so retrying can't work
+  const [submitTooLate, setSubmitTooLate] = useState(false)
   const [result, setResult] = useState(null)
   const [resultId, setResultId] = useState(readResultId)
   const [resultError, setResultError] = useState('')
@@ -1446,6 +1449,7 @@ function StudentApp({ user, onLogout }) {
       window.scrollTo(0, 0)
       focusById('quiz-result-title')
     } catch (error) {
+      setSubmitTooLate(pastSubmitGrace(attempt, Date.now()))
       setSubmitError(error.message)
     }
   }
@@ -1511,7 +1515,14 @@ function StudentApp({ user, onLogout }) {
       <>
         <PageBackdrop calm />
         <QuizLayout title={attempt.quiz.title}>
-          {submitError ? (
+          {submitError && submitTooLate && (
+            <ResultStatus title="Time ran out before your quiz was saved" error={submitError}>
+              <button type="button" className="btn btn-primary" onClick={leaveQuiz}>
+                Back to Available Quizzes
+              </button>
+            </ResultStatus>
+          )}
+          {submitError && !submitTooLate && (
             <ResultStatus title="Your quiz isn’t saved yet" note={timeUpNote} error={submitError}>
               <button type="button" className="btn btn-primary" onClick={() => sendAttempt(finished)}>
                 Try again
@@ -1520,7 +1531,8 @@ function StudentApp({ user, onLogout }) {
                 Exit without saving
               </button>
             </ResultStatus>
-          ) : (
+          )}
+          {!submitError && (
             <ResultStatus
               busy
               title={timedOut ? 'Time’s up! Quiz submitted' : 'Quiz submitted'}
