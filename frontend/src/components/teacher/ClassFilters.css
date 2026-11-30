@@ -1,0 +1,67 @@
+/* Same pills, count and Clear button as the Quizzes toolbar (QuizToolbar.css) */
+.class-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.class-filters__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* A long chosen name ends in "…"; the open list shows it in full */
+.class-filters__controls .select-field__control {
+  max-width: 14rem;
+}
+
+.class-filters__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: var(--touch-target);
+}
+
+.class-filters__count {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.class-filters__clear {
+  position: relative;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+/* 44px tap area around the smaller visible button */
+.class-filters__clear::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* Phone: the two dropdowns share the row evenly, the count goes under them */
+@media (max-width: 559px) {
+  .class-filters,
+  .class-filters__controls {
+    width: 100%;
+  }
+
+  .class-filters__controls .select-field {
+    flex: 1 1 calc(50% - var(--space-3));
+  }
+
+  .class-filters__controls .select-field__control {
+    flex: 1;
+    max-width: none;
+  }
+}

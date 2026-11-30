@@ -23,18 +23,59 @@ function averagePercent(views) {
   return Math.round(views.reduce((sum, view) => sum + (view.score / view.total) * 100, 0) / views.length)
 }
 
+// Filter values come from the dropdowns as strings; '' means all.
+// A student without a section belongs to NO_SECTION.
+export const NO_SECTION = 'none'
+
+function sectionKey(student) {
+  return student.section ? String(student.section.sectionId) : NO_SECTION
+}
+
+function matchesFilter(student, { sectionId = '', studentId = '' }) {
+  return (!sectionId || sectionKey(student) === sectionId) && (!studentId || String(student.userId) === studentId)
+}
+
+// Dropdown options for the Class Progress filters: the sections that have
+// students (with how many, "No section" last), and the students in the chosen
+// section, A–Z.
+export function classFilterOptions(students, sectionId) {
+  const sections = new Map()
+  for (const student of students) {
+    const value = sectionKey(student)
+    const current = sections.get(value) || { value, label: student.section?.name || 'No section', count: 0 }
+    current.count += 1
+    sections.set(value, current)
+  }
+
+  return {
+    sections: [...sections.values()].sort(
+      (a, b) => (a.value === NO_SECTION) - (b.value === NO_SECTION) || a.label.localeCompare(b.label),
+    ),
+    students: students
+      .filter((student) => matchesFilter(student, { sectionId }))
+      .map((student) => ({ value: String(student.userId), label: student.fullName }))
+      .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })),
+  }
+}
+
 // quizzes: from /quiz/api, students: users with the STUDENT role,
-// attempts: from /attempt/api/getAllAttempts (each with its answers)
-export function buildClassProgress(quizzes, students, attempts) {
+// attempts: from /attempt/api/getAllAttempts (each with its answers),
+// filter: { sectionId, studentId } from the dropdowns. Every card follows the
+// filter; attemptCount stays the whole class's, for the page's own empty state.
+export function buildClassProgress(quizzes, students, attempts, filter = {}) {
   const graded = attempts
     .map((attempt) => ({ ...attemptView(attempt), studentId: attempt.student?.userId ?? null, answers: attempt.answers || [] }))
     .filter((view) => view.total > 0 && view.studentId !== null && view.quizId !== null)
     .sort(newestFirst)
 
+  const shownStudents = students.filter((student) => matchesFilter(student, filter))
+  const shownIds = new Set(shownStudents.map((student) => student.userId))
+  const shownGraded = graded.filter((view) => shownIds.has(view.studentId))
+
   // Newest first, so the first one seen for a student and quiz is the latest
   const latestPerQuiz = new Map()
   const latestOverall = new Map()
-  for (const view of graded) {
+  for (const view of shownGraded) {
     const key = `${view.studentId}:${view.quizId}`
     if (!latestPerQuiz.has(key)) latestPerQuiz.set(key, view)
     if (!latestOverall.has(view.studentId)) latestOverall.set(view.studentId, view)
@@ -73,7 +114,7 @@ export function buildClassProgress(quizzes, students, attempts) {
     })
     .sort((a, b) => a.percent - b.percent || b.asked - a.asked || byName(a, b))
 
-  const studentRows = students
+  const studentRows = shownStudents
     .map((student) => {
       const view = latestOverall.get(student.userId) || null
       return {
@@ -89,6 +130,9 @@ export function buildClassProgress(quizzes, students, attempts) {
   return {
     quizCount: quizzes.length,
     attemptCount: graded.length,
+    shownAttemptCount: shownGraded.length,
+    studentCount: students.length,
+    shownStudentCount: shownStudents.length,
     quizzes: quizRows,
     topics: topicRows,
     students: studentRows,

@@ -7,8 +7,10 @@ import './SelectField.css'
 // the label (wrapping the select would add the current value to the name).
 // options: [{ value, label, count?, disabled? }]; count is shown as "(3)".
 // Options with count 0 are disabled unless they are the current value.
-function SelectField({ label, value, onChange, options, allLabel }) {
-  const id = useId()
+// id: optional, for pages that move focus to the select.
+function SelectField({ id: givenId, label, value, onChange, options, allLabel }) {
+  const autoId = useId()
+  const id = givenId ?? autoId
 
   return (
     <div className="select-field">

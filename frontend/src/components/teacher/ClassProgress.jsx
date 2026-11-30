@@ -57,10 +57,13 @@ function NoAttemptsIllustration() {
   )
 }
 
-// One of: loading, load error, no quizzes, no attempts, or the three cards.
+// One of: loading, load error, no quizzes, no attempts, or the filters and
+// then either the three cards or "No attempts from these students yet".
 // progress: from buildClassProgress (classData.js), null until loaded.
-function ClassProgress({ loading, loadError, onRetry, progress }) {
+// filters: the ClassFilters row, shown once the class has attempts.
+function ClassProgress({ loading, loadError, onRetry, progress, filters, onClearFilters }) {
   const isReady = !loading && !loadError && progress !== null
+  const hasAttempts = isReady && progress.attemptCount > 0
 
   return (
     <div className="class-progress" aria-busy={loading}>
@@ -112,7 +115,23 @@ function ClassProgress({ loading, loadError, onRetry, progress }) {
         </div>
       )}
 
-      {isReady && progress.attemptCount > 0 && (
+      {hasAttempts && filters}
+
+      {hasAttempts && progress.shownAttemptCount === 0 && (
+        <div className="empty">
+          <NoAttemptsIllustration />
+          <h2 className="empty__title">
+            No attempts from {progress.shownStudentCount === 1 ? 'this student' : 'these students'} yet
+          </h2>
+          <div className="empty__actions">
+            <button type="button" className="btn btn-secondary" onClick={onClearFilters}>
+              Clear filters
+            </button>
+          </div>
+        </div>
+      )}
+
+      {hasAttempts && progress.shownAttemptCount > 0 && (
         <div className="class-progress__grid">
           <QuizAverages quizzes={progress.quizzes} />
           <TopicAccuracy topics={progress.topics} />

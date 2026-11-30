@@ -38,6 +38,7 @@ import MyProgress from './components/student/MyProgress.jsx'
 import ProgressSummary from './components/student/ProgressSummary.jsx'
 import QuizHistory from './components/student/QuizHistory.jsx'
 import ClassProgress from './components/teacher/ClassProgress.jsx'
+import ClassFilters from './components/teacher/ClassFilters.jsx'
 import * as api from './api.js'
 import { emptyForm, toForm, toRequestBody, validateQuiz } from './quizForm.js'
 import {
@@ -87,7 +88,7 @@ import {
 } from './quizData.js'
 import { makeSampleData } from './sampleData.js'
 import { buildProgress, historyViews, lastScores } from './progressData.js'
-import { buildClassProgress } from './classData.js'
+import { buildClassProgress, classFilterOptions } from './classData.js'
 
 // Navigation. Quizzes and Class Progress are built; items marked demo are
 // placeholders for the demo: clicking them does nothing (see SideBtn).
@@ -230,6 +231,8 @@ function App({ user, onLogout }) {
   const [classData, setClassData] = useState(null)
   const [classError, setClassError] = useState('')
   const [classLoad, setClassLoad] = useState(0)
+  // Class Progress filters ('' = all); kept while switching pages, not saved
+  const [classFilter, setClassFilter] = useState({ sectionId: '', studentId: '' })
 
   // Form: null = closed, 'new' = adding, a number = quizId being edited
   const [editingId, setEditingId] = useState(null)
@@ -374,6 +377,20 @@ function App({ user, onLogout }) {
     setClassLoad(classLoad + 1)
   }
 
+  // A new section keeps the chosen student only if they are in it
+  function changeClassSection(sectionId) {
+    const inSection = classData
+      ? classFilterOptions(classData.students, sectionId).students.some((option) => option.value === classFilter.studentId)
+      : false
+    setClassFilter({ sectionId, studentId: inSection ? classFilter.studentId : '' })
+  }
+
+  // The Clear button disappears, so focus moves to the first dropdown
+  function clearClassFilter() {
+    flushSync(() => setClassFilter({ sectionId: '', studentId: '' }))
+    focusById('class-filter-section')
+  }
+
   function retryLoad() {
     setLoading(true)
     setLoadError('')
@@ -512,6 +529,11 @@ function App({ user, onLogout }) {
     value: String(teacher.userId),
     label: teacher.fullName,
   }))
+
+  const classProgress =
+    showingClass && classData
+      ? buildClassProgress(classData.quizzes, classData.students, classData.attempts, classFilter)
+      : null
 
   // Same sections in the desktop sidebar and the mobile drawer
   const navigation = navSections.map((section) => (
@@ -977,7 +999,25 @@ function App({ user, onLogout }) {
                 loading={classData === null && classError === ''}
                 loadError={classError}
                 onRetry={retryClass}
-                progress={classData && buildClassProgress(classData.quizzes, classData.students, classData.attempts)}
+                progress={classProgress}
+                onClearFilters={clearClassFilter}
+                filters={
+                  classProgress && (
+                    <ClassFilters
+                      sectionId={classFilter.sectionId}
+                      studentId={classFilter.studentId}
+                      options={classFilterOptions(classData.students, classFilter.sectionId)}
+                      countText={
+                        classProgress.shownStudentCount === classProgress.studentCount
+                          ? plural(classProgress.studentCount, 'student')
+                          : `Showing ${classProgress.shownStudentCount} of ${plural(classProgress.studentCount, 'student')}`
+                      }
+                      onSectionChange={changeClassSection}
+                      onStudentChange={(studentId) => setClassFilter({ ...classFilter, studentId })}
+                      onClear={clearClassFilter}
+                    />
+                  )
+                }
               />
             </MainContent>
           ) : (
