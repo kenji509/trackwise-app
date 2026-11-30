@@ -1,0 +1,135 @@
+.all-questions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Topic pill and the question count, like the Class Progress filters */
+.all-questions__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.all-questions__toolbar .select-field__control {
+  max-width: 14rem;
+}
+
+.all-questions__count {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* One white card per quiz, same card as Class Progress */
+.all-questions__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.all-questions__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.all-questions__quiz {
+  min-width: 0;
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+
+.all-questions__quiz-count {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.all-questions__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Number, question text, then the topic at the end of the row */
+.all-questions__item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.all-questions__item:first-child {
+  border-top: 0;
+}
+
+.all-questions__number {
+  color: var(--color-text-muted);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.all-questions__text {
+  overflow-wrap: anywhere;
+}
+
+.all-questions__topic {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.all-questions__skeleton {
+  height: 18px;
+  margin: var(--space-2) 0;
+}
+
+.all-questions__skeleton:nth-child(2) {
+  width: 80%;
+}
+
+.all-questions__skeleton:nth-child(3) {
+  width: 60%;
+}
+
+/* Phone: the topic goes under the question text */
+@media (max-width: 767px) {
+  .all-questions__card {
+    padding: var(--space-4);
+  }
+
+  .all-questions__item {
+    grid-template-columns: 2rem minmax(0, 1fr);
+  }
+
+  .all-questions__topic {
+    grid-column: 2;
+    justify-self: start;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 559px) {
+  .all-questions__toolbar .select-field {
+    flex: 1 1 100%;
+  }
+
+  .all-questions__toolbar .select-field__control {
+    flex: 1;
+    max-width: none;
+  }
+}

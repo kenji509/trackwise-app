@@ -40,6 +40,7 @@ import QuizHistory from './components/student/QuizHistory.jsx'
 import ClassProgress from './components/teacher/ClassProgress.jsx'
 import ClassFilters from './components/teacher/ClassFilters.jsx'
 import Dashboard from './components/teacher/Dashboard.jsx'
+import AllQuestions from './components/teacher/AllQuestions.jsx'
 import * as api from './api.js'
 import { emptyForm, toForm, toRequestBody, validateQuiz } from './quizForm.js'
 import {
@@ -90,11 +91,11 @@ import {
 import { makeSampleData } from './sampleData.js'
 import { buildProgress, historyViews, lastScores } from './progressData.js'
 import { buildClassProgress, classFilterOptions } from './classData.js'
-import { dashboardTiles } from './teachingData.js'
+import { dashboardTiles, questionGroups, questionTopicOptions } from './teachingData.js'
 import { useServerData } from './useServerData.js'
 
-// Navigation. Dashboard, Quizzes and Class Progress are built; items marked
-// demo are placeholders for the demo: clicking them does nothing (see SideBtn).
+// Navigation. Dashboard, Quizzes, Class Progress and Questions are built; items
+// marked demo are placeholders for the demo: clicking them does nothing (see SideBtn).
 const navSections = [
   {
     label: 'Teaching',
@@ -102,7 +103,7 @@ const navSections = [
       { id: 'dashboard', label: 'Dashboard' },
       { id: 'quizzes', label: 'Quizzes' },
       { id: 'class', label: 'Class Progress' },
-      { id: 'questions', label: 'Questions', demo: true },
+      { id: 'questions', label: 'Questions' },
       { id: 'topics', label: 'Topics', demo: true },
     ],
   },
@@ -171,9 +172,14 @@ function pageFromHash(pages) {
   return pages.includes(hash.slice(1)) ? hash.slice(1) : null
 }
 
-// Teacher URL: '' or #quizzes, #dashboard, #class
-const TEACHER_PAGES = ['dashboard', 'class']
-const TEACHER_PAGE_TITLES = { quizzes: 'Quizzes', dashboard: 'Dashboard', class: 'Class Progress' }
+// Teacher URL: '' or #quizzes, #dashboard, #class, #questions
+const TEACHER_PAGES = ['dashboard', 'class', 'questions']
+const TEACHER_PAGE_TITLES = {
+  quizzes: 'Quizzes',
+  dashboard: 'Dashboard',
+  class: 'Class Progress',
+  questions: 'Questions',
+}
 
 // Server data for the teacher pages other than Quizzes (see useServerData).
 // Defined here, outside App, so each loader is the same function on every render.
@@ -181,6 +187,10 @@ function loadDashboardData() {
   return Promise.all([api.getQuizzes(), api.getQuestions(), api.getTopics(), api.getAllAttempts()]).then(
     ([quizzes, questions, topics, attempts]) => ({ quizzes, questions, topics, attempts }),
   )
+}
+
+function loadQuestionsData() {
+  return Promise.all([api.getQuestions(), api.getQuizzes()]).then(([questions, quizzes]) => ({ questions, quizzes }))
 }
 
 function loadClassData() {
@@ -243,10 +253,13 @@ function App({ user, onLogout }) {
 
   // Which page shows: 'quizzes' or 'class' (from the URL hash)
   const [page, setPage] = useState(readTeacherPage)
-  // Dashboard and Class Progress data, always from the server (never the
-  // sample quizzes), reloaded each time the page opens
+  // Dashboard, Class Progress and Questions data, always from the server (never
+  // the sample quizzes), reloaded each time the page opens
   const dashboardServer = useServerData(page === 'dashboard', loadDashboardData)
   const classServer = useServerData(page === 'class', loadClassData)
+  const questionsServer = useServerData(page === 'questions', loadQuestionsData)
+  // Questions page topic filter ('' = all); kept while switching pages, not saved
+  const [questionTopic, setQuestionTopic] = useState('')
   const classData = classServer.data
   // Class Progress filters ('' = all); kept while switching pages, not saved
   const [classFilter, setClassFilter] = useState({ sectionId: '', studentId: '' })
@@ -992,6 +1005,22 @@ function App({ user, onLogout }) {
                   loadError={dashboardServer.error}
                   onRetry={dashboardServer.retry}
                   tiles={dashboardTiles(dashboardServer.data)}
+                />
+              )}
+              {page === 'questions' && (
+                <AllQuestions
+                  loading={questionsServer.loading}
+                  loadError={questionsServer.error}
+                  onRetry={questionsServer.retry}
+                  groups={
+                    questionsServer.data
+                      ? questionGroups(questionsServer.data.questions, questionsServer.data.quizzes, questionTopic)
+                      : []
+                  }
+                  totalCount={questionsServer.data ? questionsServer.data.questions.length : 0}
+                  topicId={questionTopic}
+                  topicOptions={questionsServer.data ? questionTopicOptions(questionsServer.data.questions) : []}
+                  onTopicChange={setQuestionTopic}
                 />
               )}
               {page === 'class' && (
