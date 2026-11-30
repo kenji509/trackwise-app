@@ -69,7 +69,12 @@ public class QuestionService {
                 .stream()
                 .collect(Collectors.groupingBy(choice -> choice.getQuestion().getQuestionId()));
         for (QuestionEntity question : questions) {
-            question.setChoicesWithAnswers(choicesByQuestion.getOrDefault(question.getQuestionId(), new ArrayList<>()));
+            List<ChoiceEntity> choices = choicesByQuestion.getOrDefault(question.getQuestionId(), new ArrayList<>());
+            question.setChoicesWithAnswers(choices);
+            choices.stream()
+                    .filter(ChoiceEntity::getIsCorrect)
+                    .findFirst()
+                    .ifPresent(choice -> question.setCorrectChoiceId(choice.getChoiceId()));
         }
         return questions;
     }

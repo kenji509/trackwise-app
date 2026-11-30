@@ -16,12 +16,16 @@ function padChoices(list) {
   return padded
 }
 
+// The server marks the correct choice with correctChoiceId (choices no longer
+// carry isCorrect, so students can't read the answer key); a backend that
+// hasn't been restarted since that change still sends isCorrect.
 export function toDraft(question) {
+  const correctId = question.correctChoiceId
   const server = padChoices(
     (question.choicesWithAnswers || []).map((choice) => ({
       choiceId: choice.choiceId,
       choiceText: choice.choiceText.trim(),
-      isCorrect: choice.isCorrect,
+      isCorrect: correctId != null ? choice.choiceId === correctId : Boolean(choice.isCorrect),
     })),
   )
   const correct = server.findIndex((choice) => choice.isCorrect)

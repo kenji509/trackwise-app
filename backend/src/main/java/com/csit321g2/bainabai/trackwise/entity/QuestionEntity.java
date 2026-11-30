@@ -41,6 +41,11 @@ public class QuestionEntity {
     @JsonIgnoreProperties({ "question" })
     private List<ChoiceEntity> choicesWithAnswers;
 
+    @Transient
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Integer correctChoiceId;
+
     public QuestionEntity() {
     }
 
@@ -92,5 +97,13 @@ public class QuestionEntity {
 
     public void setChoicesWithAnswers(List<ChoiceEntity> choicesWithAnswers) {
         this.choicesWithAnswers = choicesWithAnswers;
+    }
+
+    public Integer getCorrectChoiceId() {
+        return correctChoiceId;
+    }
+
+    public void setCorrectChoiceId(Integer correctChoiceId) {
+        this.correctChoiceId = correctChoiceId;
     }
 }

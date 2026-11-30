@@ -15,6 +15,7 @@ Spring Boot 4.1.2 / Java 17 / Maven REST API.
 - Foreign keys use `@ManyToOne` and are resolved by id in the service, throwing `NoSuchElementException` when the id does not exist
 - Error handling: `NameErrorResponse` lives in the `service` package; each controller has its own `@ExceptionHandler` methods (a missing id in `getX(int id)` or a foreign key throws `NoSuchElementException`, which returns 404, any other `Exception` returns 400)
 - Passwords are hashed with BCrypt (`spring-security-crypto` only, no full Spring Security); `UserEntity.passwordHash` is `@JsonProperty(access = WRITE_ONLY)` so it is accepted on input but never returned
+- The answer key is never returned with a choice: `ChoiceEntity.isCorrect` is `@JsonProperty(access = WRITE_ONLY)`; the teacher question editor gets it as `correctChoiceId` on each question from `GET /question/api/getQuestionsByQuiz/{quizId}`, and grading in `submitAttempt` reads the stored `isCorrect`
 
 ## Endpoints
 

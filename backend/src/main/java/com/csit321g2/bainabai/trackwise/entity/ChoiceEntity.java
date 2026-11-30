@@ -3,6 +3,7 @@ package com.csit321g2.bainabai.trackwise.entity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 @Entity
 @Table(name = "choice")
@@ -15,6 +16,7 @@ public class ChoiceEntity {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String choiceText;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(nullable = false)
     private boolean isCorrect;
 
