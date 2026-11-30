@@ -486,7 +486,9 @@ function App({ user, onLogout }) {
       symbol: 'chart',
       tone: 'grape',
       value: stats.topTopic ? (
-        <span className={`topic-chip accent-${stats.topTopic.accent}`}>{stats.topTopic.name}</span>
+        <span className={`topic-chip accent-${stats.topTopic.accent}`} title={stats.topTopic.name}>
+          <span className="stats__topic-name">{stats.topTopic.name}</span>
+        </span>
       ) : (
         '—'
       ),
@@ -1073,7 +1075,7 @@ function App({ user, onLogout }) {
               actionDisabled={loading || loadError !== ''}
               onAction={() => openForm()}
             >
-              {!loadError && <QuizStats items={statTiles} loading={loading} />}
+              {!loadError && <QuizStats items={statTiles} loading={loading} compact />}
 
               <Quizzes
                 headerAction={<SampleSwitch checked={sampleMode} onChange={changeSampleMode} />}
@@ -1095,6 +1097,7 @@ function App({ user, onLogout }) {
                     countText={countText}
                     activeFilters={activeFilters}
                     onClearAll={clearFilters}
+                    quizCount={items.length}
                   />
                 }
                 loading={loading}

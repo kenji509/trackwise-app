@@ -1,10 +1,17 @@
+import { useState } from 'react'
 import SelectField from './SelectField.jsx'
 import ViewToggle from './ViewToggle.jsx'
 import './QuizToolbar.css'
 
+// On phones (QuizToolbar.css, 559px and below) the Teacher, Topic and Sort pills
+// and the view toggle only show from this many quizzes on, folded under one
+// Filters button; with fewer, the search is enough. Wider screens always show
+// them in the row.
+const FULL_TOOLBAR_MIN = 6
+
 // Search, teacher/topic filters, sort and grid/list toggle, then a row with the
 // result count (read out by screen readers) and the active filters as removable chips.
-// activeFilters: [{ key, label, onRemove }]
+// activeFilters: [{ key, label, onRemove }]; quizCount: all quizzes, before filtering
 function QuizToolbar({
   search,
   onSearch,
@@ -22,9 +29,13 @@ function QuizToolbar({
   countText,
   activeFilters,
   onClearAll,
+  quizCount,
 }) {
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const folded = activeFilters.filter((filter) => filter.key !== 'search').length
+
   return (
-    <div className="toolbar">
+    <div className={quizCount >= FULL_TOOLBAR_MIN ? 'toolbar toolbar--many' : 'toolbar toolbar--few'}>
       <div className="toolbar__controls">
         <div className="toolbar__search">
           <label htmlFor="quiz-search" className="sr-only">
@@ -44,16 +55,35 @@ function QuizToolbar({
           />
         </div>
 
-        <SelectField
-          label="Teacher"
-          value={teacherId}
-          onChange={onTeacherChange}
-          options={teacherOptions}
-          allLabel="All"
-        />
-        <SelectField label="Topic" value={topicId} onChange={onTopicChange} options={topicOptions} allLabel="All" />
-        <SelectField label="Sort" value={sort} onChange={onSortChange} options={sortOptions} />
-        <ViewToggle value={view} onChange={onViewChange} />
+        <button
+          type="button"
+          className="btn btn-secondary toolbar__filters-toggle"
+          aria-expanded={filtersOpen}
+          aria-controls="quiz-filters"
+          onClick={() => setFiltersOpen(!filtersOpen)}
+        >
+          <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
+            <circle cx="15" cy="6" r="2" />
+            <circle cx="9" cy="12" r="2" />
+            <circle cx="17" cy="18" r="2" />
+          </svg>
+          {folded > 0 ? `Filters (${folded})` : 'Filters'}
+        </button>
+
+        {/* On wider screens this wrapper takes no space (display: contents) */}
+        <div id="quiz-filters" className="toolbar__more" data-open={filtersOpen}>
+          <SelectField
+            label="Teacher"
+            value={teacherId}
+            onChange={onTeacherChange}
+            options={teacherOptions}
+            allLabel="All"
+          />
+          <SelectField label="Topic" value={topicId} onChange={onTopicChange} options={topicOptions} allLabel="All" />
+          <SelectField label="Sort" value={sort} onChange={onSortChange} options={sortOptions} />
+          <ViewToggle value={view} onChange={onViewChange} />
+        </div>
       </div>
 
       <div className="toolbar__status">

@@ -17,6 +17,16 @@
   min-width: 0;
 }
 
+/* The Filters button and its panel only matter on phones (below). On wider
+   screens the panel's pills and toggle sit in the row as they always have. */
+.toolbar__more {
+  display: contents;
+}
+
+.toolbar__filters-toggle {
+  display: none;
+}
+
 .toolbar__search .icon {
   position: absolute;
   top: 50%;
@@ -163,5 +173,37 @@
 
   .toolbar__controls .select-field__control {
     flex: 1;
+  }
+
+  /* Fewer than 6 quizzes: the search only */
+  .toolbar--few .toolbar__more {
+    display: none;
+  }
+
+  /* 6 or more: the search and a Filters button share a row; the pills and the
+     view toggle open under them */
+  .toolbar--many .toolbar__search {
+    flex: 1 1 0;
+  }
+
+  /* The narrower search ends its placeholder in "…" instead of mid-word */
+  .toolbar--many .toolbar__search-input {
+    text-overflow: ellipsis;
+  }
+
+  .toolbar--many .toolbar__filters-toggle {
+    display: inline-flex;
+  }
+
+  .toolbar--many .toolbar__more {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .toolbar--many .toolbar__more[data-open='false'] {
+    display: none;
   }
 }

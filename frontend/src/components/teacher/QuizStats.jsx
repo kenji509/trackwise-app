@@ -22,9 +22,11 @@ const SYMBOLS = {
 // Summary strip: one row of cells (label, value, optional helper line).
 // items: [{ id, label, value, helper, symbol, tone }]; value may be text or a node.
 // symbol: a key of SYMBOLS; tone: blue | sunny | mint | grape (the symbol's color).
-function QuizStats({ items, loading }) {
+// compact: on phones the strip becomes one row of values (the Quizzes page;
+// QuizStats.css). The Dashboard keeps the 2 x 2 strip.
+function QuizStats({ items, loading, compact = false }) {
   return (
-    <dl className="stats" aria-busy={loading || undefined}>
+    <dl className={compact ? 'stats stats--compact' : 'stats'} aria-busy={loading || undefined}>
       {items.map((item) => (
         <div key={item.id} className="stats__item">
           <dt className="stats__label">
