@@ -45,6 +45,11 @@ public class AttemptController {
         return service.getAttemptsByStudent(studentId);
     }
 
+    @GetMapping("/getAllAttempts")
+    public List<AttemptEntity> getAllAttempts() {
+        return service.getAllAttempts();
+    }
+
     @ExceptionHandler
     public ResponseEntity<NameErrorResponse> handleException(NoSuchElementException ex) {
         NameErrorResponse error = new NameErrorResponse();

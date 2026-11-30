@@ -1,0 +1,129 @@
+.student-scores {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.student-scores__title {
+  font-size: var(--text-lg);
+}
+
+.student-scores__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Wide card: student, quiz and date, score, percent, level in one row.
+   Fixed columns on the right keep the numbers lined up row to row. */
+.student-scores__item {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) 4.5rem 3.5rem 9rem;
+  grid-template-areas: 'student quiz score percent level';
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.student-scores__item:first-child {
+  border-top: 0;
+}
+
+.student-scores__student {
+  grid-area: student;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.student-scores__name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.student-scores__section,
+.student-scores__date {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.student-scores__quiz {
+  grid-area: quiz;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.student-scores__quiz-title {
+  overflow-wrap: anywhere;
+}
+
+.student-scores__score {
+  grid-area: score;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.student-scores__score strong {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.student-scores__percent {
+  grid-area: percent;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.student-scores__level {
+  grid-area: level;
+  justify-self: start;
+}
+
+.student-scores__none {
+  grid-area: quiz;
+  color: var(--color-text-muted);
+}
+
+/* Medium card (tablet, or the open sidebar at 1024–1279px):
+   the quiz moves to a second line under the student */
+@container (max-width: 760px) {
+  .student-scores__item {
+    grid-template-columns: minmax(0, 1fr) 4.5rem 3.5rem 9rem;
+    grid-template-areas:
+      'student score percent level'
+      'quiz quiz quiz quiz';
+  }
+}
+
+/* Narrow card (phones): student, then quiz, then the numbers */
+@container (max-width: 480px) {
+  .student-scores__item {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'student student student'
+      'quiz quiz quiz'
+      'score percent level';
+    gap: var(--space-2) var(--space-3);
+  }
+}
+
+@media (max-width: 767px) {
+  .student-scores {
+    padding: var(--space-4);
+  }
+}

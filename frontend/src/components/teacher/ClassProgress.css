@@ -1,0 +1,35 @@
+.class-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Quiz averages and Accuracy per topic side by side, Latest scores below.
+   One column under 1280px, like My Progress. */
+.class-progress__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.class-progress__students {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.class-progress__skeleton {
+  height: 220px;
+}
+
+@media (max-width: 1279px) {
+  .class-progress__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .class-progress__grid {
+    gap: var(--space-4);
+  }
+}

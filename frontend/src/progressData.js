@@ -16,6 +16,13 @@ export function levelThresholds() {
   return LEVELS.filter((level) => level.min > 0).map((level) => level.min)
 }
 
+// For screen readers, once per list of level bars
+export function levelMarksText() {
+  return LEVELS.filter((level) => level.min > 0)
+    .map((level) => `${level.label} starts at ${level.min}%`)
+    .join(' and ')
+}
+
 export function percentOf(correct, total) {
   return total > 0 ? Math.round((correct / total) * 100) : 0
 }
@@ -58,7 +65,7 @@ export function attemptView(attempt) {
   }
 }
 
-function newestFirst(a, b) {
+export function newestFirst(a, b) {
   const aTime = a.submittedAt ? a.submittedAt.getTime() : 0
   const bTime = b.submittedAt ? b.submittedAt.getTime() : 0
   return bTime - aTime || b.attemptId - a.attemptId

@@ -37,6 +37,7 @@ import QuestionEditor from './components/teacher/QuestionEditor.jsx'
 import MyProgress from './components/student/MyProgress.jsx'
 import ProgressSummary from './components/student/ProgressSummary.jsx'
 import QuizHistory from './components/student/QuizHistory.jsx'
+import ClassProgress from './components/teacher/ClassProgress.jsx'
 import * as api from './api.js'
 import { emptyForm, toForm, toRequestBody, validateQuiz } from './quizForm.js'
 import {
@@ -86,8 +87,9 @@ import {
 } from './quizData.js'
 import { makeSampleData } from './sampleData.js'
 import { buildProgress, historyViews, lastScores } from './progressData.js'
+import { buildClassProgress } from './classData.js'
 
-// Navigation. Quizzes is the only built page; items marked demo are
+// Navigation. Quizzes and Class Progress are built; items marked demo are
 // placeholders for the demo: clicking them does nothing (see SideBtn).
 const navSections = [
   {
@@ -95,6 +97,7 @@ const navSections = [
     items: [
       { id: 'dashboard', label: 'Dashboard', demo: true },
       { id: 'quizzes', label: 'Quizzes' },
+      { id: 'class', label: 'Class Progress' },
       { id: 'questions', label: 'Questions', demo: true },
       { id: 'topics', label: 'Topics', demo: true },
     ],
@@ -156,22 +159,34 @@ function showResultUrl(attemptId) {
   window.history.pushState(null, '', `#results/${attemptId}`)
 }
 
+// '' or #quizzes is each role's main page; #<page> is one of that role's pages.
+// Any other hash (like #main from the skip link) is not a route and returns null.
+function pageFromHash(pages) {
+  const hash = window.location.hash
+  if (hash === '' || hash === '#' || hash === '#quizzes') return 'quizzes'
+  return pages.includes(hash.slice(1)) ? hash.slice(1) : null
+}
+
+// Teacher URL: '' or #quizzes, #class
+const TEACHER_PAGES = ['class']
+const TEACHER_PAGE_TITLES = { quizzes: 'Quizzes', class: 'Class Progress' }
+
+function readTeacherPage() {
+  return pageFromHash(TEACHER_PAGES) ?? 'quizzes'
+}
+
 const STUDENT_PAGES = ['progress', 'history']
 
 function readStudentPage() {
-  const page = window.location.hash.slice(1)
-  return STUDENT_PAGES.includes(page) ? page : 'quizzes'
+  return pageFromHash(STUDENT_PAGES) ?? 'quizzes'
 }
 
-// Student URL: '' or #quizzes, #progress, #history, #results/<id>. Any other
-// hash (like #main from the skip link) is not a route and returns null.
+// Student URL: '' or #quizzes, #progress, #history, #results/<id>
 function readStudentRoute() {
   const resultId = readResultId()
   if (resultId !== null) return { page: null, resultId }
-  const hash = window.location.hash
-  if (hash === '' || hash === '#' || hash === '#quizzes') return { page: 'quizzes', resultId: null }
-  if (STUDENT_PAGES.includes(hash.slice(1))) return { page: hash.slice(1), resultId: null }
-  return null
+  const page = pageFromHash(STUDENT_PAGES)
+  return page ? { page, resultId: null } : null
 }
 
 function showPageUrl(page) {
@@ -207,6 +222,14 @@ function App({ user, onLogout }) {
   const [sort, setSort] = useState('newest')
   const [view, setView] = useState(() => (readStored(VIEW_KEY) === 'list' ? 'list' : 'grid'))
   const [navCollapsed, setNavCollapsed] = useState(() => readStored(NAV_KEY) === '1')
+
+  // Which page shows: 'quizzes' or 'class' (from the URL hash)
+  const [page, setPage] = useState(readTeacherPage)
+  // Class Progress data: { quizzes, students, attempts }, always from the server
+  // (never the sample quizzes), reloaded each time the page opens
+  const [classData, setClassData] = useState(null)
+  const [classError, setClassError] = useState('')
+  const [classLoad, setClassLoad] = useState(0)
 
   // Form: null = closed, 'new' = adding, a number = quizId being edited
   const [editingId, setEditingId] = useState(null)
@@ -266,13 +289,25 @@ function App({ user, onLogout }) {
     }
   }, [managedQuizId, draftsLoad])
 
+  const screenTitle = managedQuiz ? `Questions: ${managedQuiz.title}` : TEACHER_PAGE_TITLES[page]
+
   useEffect(() => {
-    if (!managedQuiz) return
-    document.title = `Questions: ${managedQuiz.title} – TrackWise`
-    return () => {
-      document.title = 'Quizzes – TrackWise'
+    document.title = `${screenTitle} – TrackWise`
+  }, [screenTitle])
+
+  // Sidebar links and Back/Forward change the hash; follow it
+  useEffect(() => {
+    function followUrl() {
+      const next = pageFromHash(TEACHER_PAGES)
+      if (!next) return
+      flushSync(() => setPage(next))
+      window.scrollTo(0, 0)
+      focusById('main')
     }
-  }, [managedQuiz])
+
+    window.addEventListener('hashchange', followUrl)
+    return () => window.removeEventListener('hashchange', followUrl)
+  }, [])
 
   useEffect(() => {
     if (!guardDrafts) return
@@ -312,6 +347,32 @@ function App({ user, onLogout }) {
       ignore = true
     }
   }, [loadAttempt, sampleMode])
+
+  const showingClass = page === 'class'
+
+  useEffect(() => {
+    if (!showingClass) return
+    let ignore = false
+
+    Promise.all([api.getQuizzes(), api.getStudents(), api.getAllAttempts()])
+      .then(([quizList, studentList, attemptList]) => {
+        if (ignore) return
+        setClassData({ quizzes: quizList, students: studentList, attempts: attemptList })
+        setClassError('')
+      })
+      .catch((error) => {
+        if (!ignore) setClassError(error.message)
+      })
+
+    return () => {
+      ignore = true
+    }
+  }, [showingClass, classLoad])
+
+  function retryClass() {
+    setClassError('')
+    setClassLoad(classLoad + 1)
+  }
 
   function retryLoad() {
     setLoading(true)
@@ -460,7 +521,7 @@ function App({ user, onLogout }) {
           key={item.id}
           icon={item.id}
           label={item.label}
-          active={item.id === 'quizzes'}
+          active={item.id === page}
           demo={item.demo}
         />
       ))}
@@ -910,64 +971,75 @@ function App({ user, onLogout }) {
             {navigation}
           </Header>
 
-          <MainContent
-            notice={sampleMode && <SampleNotice onTurnOff={() => changeSampleMode(false)} />}
-            eyebrow={`${greeting(now)}, ${firstName(user.fullName)}`}
-            title="Quizzes"
-            summary={heroSummary}
-            actionLabel="New quiz"
-            actionDisabled={loading || loadError !== ''}
-            onAction={() => openForm()}
-          >
-            {!loadError && <QuizStats items={statTiles} loading={loading} />}
-
-            <Quizzes
-              headerAction={<SampleSwitch checked={sampleMode} onChange={changeSampleMode} />}
-              toolbar={
-                <QuizToolbar
-                  search={search}
-                  onSearch={setSearch}
-                  teacherId={teacherFilter}
-                  teacherOptions={teacherChoices}
-                  onTeacherChange={setTeacherFilter}
-                  topicId={topicFilter}
-                  topicOptions={topicChoices}
-                  onTopicChange={setTopicFilter}
-                  sort={sort}
-                  sortOptions={SORT_OPTIONS}
-                  onSortChange={setSort}
-                  view={view}
-                  onViewChange={changeView}
-                  countText={countText}
-                  activeFilters={activeFilters}
-                  onClearAll={clearFilters}
-                />
-              }
-              loading={loading}
-              loadError={loadError}
-              onRetry={retryLoad}
-              total={items.length}
-              shown={visibleItems.length}
-              layout={view}
-              onAdd={() => openForm()}
-              onClearFilters={clearFilters}
-              onShowSamples={sampleMode ? undefined : () => changeSampleMode(true)}
+          {page === 'class' ? (
+            <MainContent title={TEACHER_PAGE_TITLES.class} plain>
+              <ClassProgress
+                loading={classData === null && classError === ''}
+                loadError={classError}
+                onRetry={retryClass}
+                progress={classData && buildClassProgress(classData.quizzes, classData.students, classData.attempts)}
+              />
+            </MainContent>
+          ) : (
+            <MainContent
+              notice={sampleMode && <SampleNotice onTurnOff={() => changeSampleMode(false)} />}
+              eyebrow={`${greeting(now)}, ${firstName(user.fullName)}`}
+              title="Quizzes"
+              summary={heroSummary}
+              actionLabel="New quiz"
+              actionDisabled={loading || loadError !== ''}
+              onAction={() => openForm()}
             >
-              {visibleItems.map((item, index) => (
-                <QuizCard
-                  key={item.quiz.quizId}
-                  item={item}
-                  layout={view}
-                  index={index}
-                  deleting={deletingId === item.quiz.quizId}
-                  deleteError={deleteError?.quizId === item.quiz.quizId ? deleteError.message : ''}
-                  onEdit={() => openForm(item.quiz)}
-                  onManage={sampleMode ? undefined : () => openManager(item.quiz)}
-                  onDelete={() => removeQuiz(item.quiz)}
-                />
-              ))}
-            </Quizzes>
-          </MainContent>
+              {!loadError && <QuizStats items={statTiles} loading={loading} />}
+
+              <Quizzes
+                headerAction={<SampleSwitch checked={sampleMode} onChange={changeSampleMode} />}
+                toolbar={
+                  <QuizToolbar
+                    search={search}
+                    onSearch={setSearch}
+                    teacherId={teacherFilter}
+                    teacherOptions={teacherChoices}
+                    onTeacherChange={setTeacherFilter}
+                    topicId={topicFilter}
+                    topicOptions={topicChoices}
+                    onTopicChange={setTopicFilter}
+                    sort={sort}
+                    sortOptions={SORT_OPTIONS}
+                    onSortChange={setSort}
+                    view={view}
+                    onViewChange={changeView}
+                    countText={countText}
+                    activeFilters={activeFilters}
+                    onClearAll={clearFilters}
+                  />
+                }
+                loading={loading}
+                loadError={loadError}
+                onRetry={retryLoad}
+                total={items.length}
+                shown={visibleItems.length}
+                layout={view}
+                onAdd={() => openForm()}
+                onClearFilters={clearFilters}
+                onShowSamples={sampleMode ? undefined : () => changeSampleMode(true)}
+              >
+                {visibleItems.map((item, index) => (
+                  <QuizCard
+                    key={item.quiz.quizId}
+                    item={item}
+                    layout={view}
+                    index={index}
+                    deleting={deletingId === item.quiz.quizId}
+                    deleteError={deleteError?.quizId === item.quiz.quizId ? deleteError.message : ''}
+                    onEdit={() => openForm(item.quiz)}
+                    onManage={sampleMode ? undefined : () => openManager(item.quiz)}
+                    onDelete={() => removeQuiz(item.quiz)}
+                  />
+                ))}
+              </Quizzes>
+            </MainContent>
+          )}
         </div>
       </div>
 
@@ -1655,15 +1727,14 @@ function Root() {
   const [sectionsError, setSectionsError] = useState('')
   const [sectionsAttempt, setSectionsAttempt] = useState(0)
 
-  let pageTitle = screen === 'register' ? 'Create account' : 'Log in'
-  if (user) pageTitle = user.role === 'TEACHER' ? 'Quizzes' : 'Available Quizzes'
-  // StudentApp names its own pages (My Progress, Quiz History, Results)
-  const studentNamesPage = user?.role === 'STUDENT'
+  const pageTitle = screen === 'register' ? 'Create account' : 'Log in'
+  // Once logged in, App and StudentApp name their own pages
+  const appNamesPage = Boolean(user)
 
   useEffect(() => {
-    if (studentNamesPage) return
+    if (appNamesPage) return
     document.title = `${pageTitle} – TrackWise`
-  }, [pageTitle, studentNamesPage])
+  }, [pageTitle, appNamesPage])
 
   useEffect(() => {
     if (screen !== 'register') return

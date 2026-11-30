@@ -1,4 +1,4 @@
-import LevelBadge from './LevelBadge.jsx'
+import LevelBadge from '../shared/LevelBadge.jsx'
 import { formatDateTime } from '../../progressData.js'
 import './AttemptList.css'
 

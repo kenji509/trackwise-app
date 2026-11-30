@@ -10,4 +10,6 @@ import com.csit321g2.bainabai.trackwise.entity.AttemptEntity;
 public interface AttemptRepository extends JpaRepository<AttemptEntity, Integer> {
 
     List<AttemptEntity> findByStudentUserIdOrderBySubmittedAtDescAttemptIdDesc(int studentId);
+
+    List<AttemptEntity> findAllByOrderBySubmittedAtDescAttemptIdDesc();
 }

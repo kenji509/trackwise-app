@@ -1,11 +1,9 @@
 import LevelBadge from './LevelBadge.jsx'
 import LevelBar, { LevelScale } from './LevelBar.jsx'
-import { LEVELS } from '../../progressData.js'
+import { levelMarksText } from '../../progressData.js'
 import './TopicAccuracy.css'
 
-const TICK_TEXT = LEVELS.filter((level) => level.min > 0)
-  .map((level) => `${level.label} starts at ${level.min}%`)
-  .join(' and ')
+const TICK_TEXT = levelMarksText()
 
 function TopicAccuracy({ topics }) {
   return (

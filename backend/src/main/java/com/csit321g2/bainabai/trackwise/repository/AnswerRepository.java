@@ -12,4 +12,6 @@ public interface AnswerRepository extends JpaRepository<AnswerEntity, Integer> {
     List<AnswerEntity> findByAttemptAttemptIdOrderByAnswerIdAsc(int attemptId);
 
     List<AnswerEntity> findByAttemptStudentUserIdOrderByAnswerIdAsc(int studentId);
+
+    List<AnswerEntity> findAllByOrderByAnswerIdAsc();
 }

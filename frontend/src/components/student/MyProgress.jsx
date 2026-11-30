@@ -2,7 +2,7 @@ import AttemptList from './AttemptList.jsx'
 import NoAttempts from './NoAttempts.jsx'
 import ReviewCard from './ReviewCard.jsx'
 import ScoreTrend from './ScoreTrend.jsx'
-import TopicAccuracy from './TopicAccuracy.jsx'
+import TopicAccuracy from '../shared/TopicAccuracy.jsx'
 import { plural } from '../../quizData.js'
 import './MyProgress.css'
 

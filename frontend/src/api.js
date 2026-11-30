@@ -114,3 +114,14 @@ export function getAttempt(attemptId) {
 export function getAttemptsByStudent(studentId) {
   return request(`/attempt/api/getAttemptsByStudent/${studentId}`)
 }
+
+// Every attempt by every student, newest first, each with its answers (Class Progress)
+export function getAllAttempts() {
+  return request('/attempt/api/getAllAttempts')
+}
+
+// Only users with the STUDENT role take quizzes
+export async function getStudents() {
+  const users = await request('/user/api/getAllUsers')
+  return users.filter((user) => user.role === 'STUDENT')
+}

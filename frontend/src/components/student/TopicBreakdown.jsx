@@ -1,4 +1,4 @@
-import LevelBar, { LevelScale } from './LevelBar.jsx'
+import LevelBar, { LevelScale } from '../shared/LevelBar.jsx'
 import { levelFor } from '../../progressData.js'
 import './TopicBreakdown.css'
 

@@ -35,6 +35,12 @@ const icons = {
       <path d="m7 15 4-4 3 3 6-7" />
     </>
   ),
+  class: (
+    <>
+      <path d="M4 21h16" />
+      <path d="M7 17v-5M12 17V6M17 17v-8" />
+    </>
+  ),
   history: (
     <>
       <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />

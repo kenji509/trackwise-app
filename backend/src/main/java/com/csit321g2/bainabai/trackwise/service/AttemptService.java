@@ -154,6 +154,16 @@ public class AttemptService {
         }
         List<AttemptEntity> attempts = repo.findByStudentUserIdOrderBySubmittedAtDescAttemptIdDesc(studentId);
         List<AnswerEntity> answers = answerRepo.findByAttemptStudentUserIdOrderByAnswerIdAsc(studentId);
+        return attachAnswers(attempts, answers);
+    }
+
+    public List<AttemptEntity> getAllAttempts() {
+        List<AttemptEntity> attempts = repo.findAllByOrderBySubmittedAtDescAttemptIdDesc();
+        List<AnswerEntity> answers = answerRepo.findAllByOrderByAnswerIdAsc();
+        return attachAnswers(attempts, answers);
+    }
+
+    private List<AttemptEntity> attachAnswers(List<AttemptEntity> attempts, List<AnswerEntity> answers) {
         setCorrectChoices(answers);
         Map<Integer, List<AnswerEntity>> answersByAttempt = answers.stream()
                 .collect(Collectors.groupingBy(answer -> answer.getAttempt().getAttemptId()));
