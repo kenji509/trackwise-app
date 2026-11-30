@@ -111,14 +111,25 @@ export function spokenDuration(totalSeconds) {
   return parts.join(' ')
 }
 
+// The timer's last stretch, shown red and pulsing: the final minute, or the
+// final quarter of a short quiz, so a 1-minute quiz doesn't start out red.
+export function lowSeconds(totalSeconds) {
+  return Math.min(60, Math.floor(totalSeconds / 4))
+}
+
+// ok = normal color; warn = the last 5 minutes of a quiz longer than that;
+// low = the last stretch (lowSeconds). Auto-submit doesn't depend on this.
 export function timerLevel(seconds, totalSeconds) {
-  if (seconds <= 60) return 'low'
+  if (seconds <= lowSeconds(totalSeconds)) return 'low'
   if (seconds <= 300 && totalSeconds > 300) return 'warn'
   return 'ok'
 }
 
-export function timerWarning(level) {
-  if (level === 'low') return 'Less than 1 minute left.'
+export function timerWarning(level, totalSeconds) {
+  if (level === 'low') {
+    const low = lowSeconds(totalSeconds)
+    return low >= 60 ? 'Less than 1 minute left.' : `${low} seconds or less left.`
+  }
   if (level === 'warn') return '5 minutes or less left.'
   return ''
 }

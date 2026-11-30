@@ -18,7 +18,7 @@ function QuizTimer({ seconds, totalSeconds }) {
         <span aria-hidden="true">{formatClock(seconds)}</span>
       </div>
       <p className="sr-only" aria-live="polite">
-        {timerWarning(level)}
+        {timerWarning(level, totalSeconds)}
       </p>
     </>
   )
