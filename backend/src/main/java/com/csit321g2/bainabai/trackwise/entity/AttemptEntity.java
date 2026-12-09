@@ -1,6 +1,7 @@
 package com.csit321g2.bainabai.trackwise.entity;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 import jakarta.persistence.*;
@@ -95,7 +96,7 @@ public class AttemptEntity {
     }
 
     public List<AnswerEntity> getAnswers() {
-        return answers;
+        return answers == null ? null : Collections.unmodifiableList(answers);
     }
 
     public void setAnswers(List<AnswerEntity> answers) {

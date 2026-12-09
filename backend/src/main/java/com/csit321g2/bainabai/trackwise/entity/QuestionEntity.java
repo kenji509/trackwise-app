@@ -1,5 +1,6 @@
 package com.csit321g2.bainabai.trackwise.entity;
 
+import java.util.Collections;
 import java.util.List;
 
 import jakarta.persistence.*;
@@ -84,7 +85,7 @@ public class QuestionEntity {
     }
 
     public List<ChoiceEntity> getChoices() {
-        return choices;
+        return choices == null ? null : Collections.unmodifiableList(choices);
     }
 
     public void setChoices(List<ChoiceEntity> choices) {
@@ -92,7 +93,7 @@ public class QuestionEntity {
     }
 
     public List<ChoiceEntity> getChoicesWithAnswers() {
-        return choicesWithAnswers;
+        return choicesWithAnswers == null ? null : Collections.unmodifiableList(choicesWithAnswers);
     }
 
     public void setChoicesWithAnswers(List<ChoiceEntity> choicesWithAnswers) {
