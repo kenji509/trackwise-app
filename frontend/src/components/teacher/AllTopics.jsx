@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import FormField from '../shared/FormField.jsx'
 import { plural } from '../../quizData.js'
 import '../shared/TopicChips.css'
 import './AllTopics.css'
@@ -24,9 +26,35 @@ function NoTopicsIllustration() {
 }
 
 // Every topic with how many questions use it, most used first.
-// topics: from topicRows (teachingData.js).
-function AllTopics({ loading, loadError, onRetry, topics }) {
+// topics: from topicRows (teachingData.js). onCreate(name): saves a new topic
+// and returns a promise that rejects with the server's message (like a duplicate name).
+function AllTopics({ loading, loadError, onRetry, topics, onCreate }) {
   const isReady = !loading && !loadError
+  const [name, setName] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  async function addTopic(event) {
+    event.preventDefault()
+    if (saving) return
+    const trimmed = name.trim()
+    if (!trimmed) {
+      setError('Enter a topic name.')
+      document.getElementById('field-topicName').focus()
+      return
+    }
+    setSaving(true)
+    setError('')
+    try {
+      await onCreate(trimmed)
+      setName('')
+    } catch (reason) {
+      setError(reason.message)
+      document.getElementById('field-topicName').focus()
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <div className="all-topics" aria-busy={loading}>
@@ -48,6 +76,23 @@ function AllTopics({ loading, loadError, onRetry, topics }) {
             </button>
           </div>
         </div>
+      )}
+
+      {isReady && (
+        <form className="all-topics__add" onSubmit={addTopic} noValidate>
+          <FormField
+            label="New topic"
+            name="topicName"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            error={error}
+            maxLength={100}
+            autoComplete="off"
+          />
+          <button type="submit" className="btn btn-primary all-topics__add-button" disabled={saving}>
+            {saving ? 'Adding…' : 'Add topic'}
+          </button>
+        </form>
       )}
 
       {isReady && topics.length === 0 && (

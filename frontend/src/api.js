@@ -61,6 +61,10 @@ export function getTopics() {
   return request('/topic/api/getAllTopics')
 }
 
+export function createTopic(name) {
+  return request('/topic/api/postNewTopic', { method: 'POST', body: JSON.stringify({ name }) })
+}
+
 export function login(email, password) {
   return request('/user/api/login', {
     method: 'POST',

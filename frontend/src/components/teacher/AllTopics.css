@@ -35,6 +35,23 @@
   border-top: 0;
 }
 
+/* Add-topic form: the field grows, the button lines up with the input */
+.all-topics__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.all-topics__add .field {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.all-topics__add-button {
+  margin-top: 28px;
+}
+
 /* 16px like the count beside it (the shared topic label is 13px) */
 .all-topics__name {
   min-width: 0;

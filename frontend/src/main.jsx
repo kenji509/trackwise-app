@@ -581,7 +581,10 @@ function App({ user, onLogout }) {
   const errors = validateQuiz(form)
   const isNew = editingId === 'new'
   const editingQuiz = quizzes.find((quiz) => quiz.quizId === editingId)
-  const startForm = editingQuiz ? toForm(editingQuiz) : emptyForm
+  // A new quiz starts owned by the logged-in teacher (the dropdown can still change it)
+  const ownTeacher = teachers.some((teacher) => teacher.userId === user.userId)
+  const newQuizForm = ownTeacher ? { ...emptyForm, teacherId: String(user.userId) } : emptyForm
+  const startForm = editingQuiz ? toForm(editingQuiz) : newQuizForm
   const hasChanges = Object.keys(form).some((key) => form[key] !== startForm[key])
 
   let saveLabel = isNew ? 'Create quiz' : 'Save changes'
@@ -613,7 +616,7 @@ function App({ user, onLogout }) {
 
   function openForm(quiz) {
     setEditingId(quiz ? quiz.quizId : 'new')
-    setForm(quiz ? toForm(quiz) : emptyForm)
+    setForm(quiz ? toForm(quiz) : newQuizForm)
     setTouched({})
     setFormError('')
     setConfirmingDiscard(false)
@@ -712,6 +715,13 @@ function App({ user, onLogout }) {
     } finally {
       setDeletingId(null)
     }
+  }
+
+  // Topics page: save the topic, then reload the list so it shows up
+  async function addTopic(name) {
+    const created = await api.createTopic(name)
+    topicsServer.retry()
+    showToast('Topic added', created.name)
   }
 
   // ===== Manage questions =====
@@ -1087,6 +1097,7 @@ function App({ user, onLogout }) {
                   loadError={topicsServer.error}
                   onRetry={topicsServer.retry}
                   topics={topicsServer.data ? topicRows(topicsServer.data.topics, topicsServer.data.questions) : []}
+                  onCreate={addTopic}
                 />
               )}
               {page === 'class' && (
