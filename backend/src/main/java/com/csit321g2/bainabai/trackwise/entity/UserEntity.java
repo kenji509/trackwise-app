@@ -1,6 +1,7 @@
 package com.csit321g2.bainabai.trackwise.entity;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 @Entity
@@ -59,10 +60,12 @@ public class UserEntity {
         this.email = email;
     }
 
+    @JsonIgnore
     public String getPasswordHash() {
         return passwordHash;
     }
 
+    @JsonProperty("passwordHash")
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
     }
